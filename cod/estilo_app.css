@@ -1,26 +1,32 @@
 /* =============================================================
    estilo_app.css
-   Estilo de la app Shiny (05_app.R): fondo verde azulado, cabecera
-   y contenido en blanco, tarjetas con portada.
+   Estilo de la app Shiny (05_app.R): tema oscuro azul marino,
+   con acentos azul claro y verde, y tarjetas con portada.
    Los colores se cambian en el bloque :root.
    ============================================================= */
 
 :root {
-  --fondo:        #164B5A;
-  --fondo-oscuro: #0F3642;
-  --acento:       #1B7F8E;
-  --claro:        #FFFFFF;
-  --texto:        #1B1B1B;
-  --texto-suave:  #5C6670;
-  --borde:        #DDE3E8;
+  --fondo:        #1B2838;
+  --fondo-oscuro: #171A21;
+  --panel:        #16202D;
+  --campo:        #316282;
+  --borde:        #2A475E;
+  --acento:       #66C0F4;
+  --verde:        #A4D007;
+  --verde-oscuro: #4C6B22;
+  --texto:        #C6D4DF;
+  --texto-suave:  #8F98A0;
+  --blanco:       #FFFFFF;
 }
 
 /* ---- Página ---------------------------------------------------- */
 body {
   margin: 0;
   background: var(--fondo);
+  background-image: linear-gradient(to bottom, #2A475E 0, var(--fondo) 420px);
+  background-repeat: no-repeat;
   color: var(--texto);
-  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-family: "Motiva Sans", "Helvetica Neue", Arial, sans-serif;
 }
 
 .container-fluid { padding: 0; }
@@ -28,62 +34,98 @@ body {
 .contenedor      { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
 
 /* ---- Cabecera -------------------------------------------------- */
-.cabecera {
-  background: var(--claro);
-  border-bottom: 1px solid var(--borde);
-}
+.cabecera { background: var(--fondo-oscuro); }
 .cabecera .contenedor { padding-top: 14px; padding-bottom: 14px; }
 
 .marca {
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
   text-transform: uppercase;
+  color: var(--blanco);
 }
 .marca small {
-  margin-left: 10px;
-  font-size: 13px;
-  font-weight: 600;
+  margin-left: 12px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
   text-transform: none;
   color: var(--texto-suave);
 }
 
 /* ---- Barra de controles ---------------------------------------- */
 .barra {
-  background: var(--claro);
-  border-bottom: 3px solid var(--acento);
+  background: linear-gradient(to bottom, #1F3347, var(--fondo));
+  border-bottom: 1px solid var(--borde);
 }
 .controles {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 8px 28px;
-  padding-top: 12px;
-  padding-bottom: 8px;
+  padding-top: 14px;
+  padding-bottom: 10px;
 }
 .ctl                 { flex: 1 1 200px; }
 .ctl-juego           { flex: 2 1 320px; }
 .ctl-radio           { flex: 1 1 260px; }
-.ctl label           { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.ctl label           { margin-bottom: 4px; font-size: 12px; font-weight: 400;
+                       letter-spacing: 0.5px; text-transform: uppercase;
+                       color: var(--texto-suave); }
 .ctl .form-group     { margin-bottom: 0; }
-.ctl .radio-inline   { font-weight: 400; font-size: 14px; }
+.ctl .radio-inline   { font-size: 14px; font-weight: 400; text-transform: none;
+                       letter-spacing: 0; color: var(--texto); }
+.ctl input[type="radio"] { accent-color: var(--acento); }
+.ayuda               { margin-top: 4px; font-size: 12px; color: var(--texto-suave); }
+
+/* Campos de texto y menú desplegable */
+.form-control,
+.selectize-input,
+.selectize-input.full {
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--campo);
+  box-shadow: none;
+  color: var(--blanco);
+}
+.form-control::placeholder,
+.selectize-input input::placeholder { color: #8FB4CF; font-style: italic; }
+.selectize-input input,
+.selectize-control.single .selectize-input .item { color: var(--blanco); }
+.selectize-input.focus { border-color: var(--acento); box-shadow: none; }
+.selectize-dropdown {
+  border: 1px solid var(--campo);
+  border-radius: 0 0 2px 2px;
+  background: var(--fondo-oscuro);
+  color: var(--texto);
+}
+.selectize-dropdown .active { background: var(--campo); color: var(--blanco); }
+
+/* Deslizador */
+.irs--shiny .irs-line          { background: var(--campo); border-color: var(--campo); }
+.irs--shiny .irs-bar           { background: var(--acento); border-color: var(--acento); }
+.irs--shiny .irs-handle        { background: var(--blanco); border-color: var(--acento); box-shadow: none; }
+.irs--shiny .irs-single,
+.irs--shiny .irs-from,
+.irs--shiny .irs-to            { background: var(--acento); color: var(--fondo-oscuro); }
+.irs--shiny .irs-min,
+.irs--shiny .irs-max           { background: var(--campo); color: var(--texto); }
 
 /* ---- Contenido ------------------------------------------------- */
 .principal {
   margin-top: 24px;
   margin-bottom: 32px;
-  padding-top: 16px;
+  padding-top: 0;
   padding-bottom: 16px;
-  background: var(--claro);
 }
 
 .titulo-bloque {
-  margin: 24px 0 12px;
-  padding-left: 10px;
-  border-left: 5px solid var(--acento);
-  font-size: 20px;
-  font-weight: 800;
+  margin: 28px 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
   text-transform: uppercase;
+  color: var(--blanco);
 }
 
 /* ---- Portada del juego elegido --------------------------------- */
@@ -94,31 +136,31 @@ body {
   height: 340px;
   background-size: cover;
   background-position: center;
-  color: #fff;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+  color: var(--blanco);
 }
 .hero-texto { width: 100%; padding: 20px 24px; }
 .hero h2 {
   margin: 8px 0 4px;
-  font-size: 32px;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: #fff;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--blanco);
 }
-.meta { font-size: 14px; opacity: 0.9; }
+.meta { font-size: 14px; color: var(--acento); }
 
 /* ---- Etiquetas pequeñas ---------------------------------------- */
 .chip {
   display: inline-block;
   margin: 0 6px 6px 0;
   padding: 3px 8px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  border-radius: 2px;
+  background: rgba(103, 193, 245, 0.2);
+  color: var(--acento);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
-.chip-fuente { background: var(--acento); }
+.chip-fuente { background: var(--acento); color: var(--fondo-oscuro); }
 
 /* ---- Tarjetas de recomendaciones ------------------------------- */
 .rejilla {
@@ -130,8 +172,14 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--claro);
-  border: 1px solid var(--borde);
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #1F3347, var(--panel));
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.tarjeta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
 }
 .tarjeta-img {
   height: 140px;
@@ -140,27 +188,41 @@ body {
   background-color: var(--fondo-oscuro);
 }
 .sin-imagen {
-  background-image: linear-gradient(135deg, var(--fondo), var(--fondo-oscuro));
+  background-image: linear-gradient(135deg, var(--campo), var(--fondo-oscuro));
 }
 .tarjeta-cuerpo  { padding: 12px; }
-.tarjeta-titulo  { margin-bottom: 6px; font-size: 16px; font-weight: 800; }
+.tarjeta-titulo  { margin-bottom: 8px; font-size: 16px; font-weight: 700; color: var(--blanco); }
 .tarjeta-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: var(--texto-suave);
+  color: var(--acento);
 }
 .tarjeta-meta .chip { margin: 0; }
+
+/* La similitud se muestra como la etiqueta verde de descuento */
+.tarjeta-meta > span:nth-child(2) {
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: var(--verde-oscuro);
+  color: var(--verde);
+  font-size: 14px;
+  font-weight: 700;
+}
 .tarjeta-comunes { margin-top: 8px; font-size: 13px; color: var(--texto-suave); }
 
 /* ---- Tabla de detalle ------------------------------------------ */
-.seccion-clara          { margin-top: 28px; }
-.seccion-clara h3       { font-size: 18px; font-weight: 800; }
+.seccion-clara          { margin-top: 32px; padding: 16px; border-radius: 2px;
+                          background: var(--panel); }
+.seccion-clara h3       { margin-top: 0; font-size: 14px; font-weight: 700;
+                          letter-spacing: 1px; text-transform: uppercase;
+                          color: var(--blanco); }
 .seccion-clara small    { margin-left: 8px; color: var(--texto-suave); }
 .seccion-clara table    { width: 100%; border-collapse: collapse; font-size: 14px; }
-.seccion-clara th       { padding: 6px 8px; text-align: left; border-bottom: 2px solid var(--acento); }
+.seccion-clara th       { padding: 6px 8px; text-align: left; font-weight: 700;
+                          color: var(--acento); border-bottom: 1px solid var(--campo); }
 .seccion-clara td       { padding: 6px 8px; border-bottom: 1px solid var(--borde); }
 
 /* ---- Pie ------------------------------------------------------- */
