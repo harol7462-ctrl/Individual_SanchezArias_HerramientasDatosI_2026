@@ -36,7 +36,7 @@ valores_distintos <- tibble(
   group_by(fuente) |>
   summarise(jaccard = mean(jaccard), coseno = mean(coseno))
 
-perfil_repetido <- duplicated(matriz_bin) | duplicated(matriz_bin, fromLast = TRUE)
+perfil_repetido <- map_lgl(seq_len(n_juegos), \(i) any(sim_jaccard[i, ] == 1, na.rm = TRUE))
 
 perfiles <- tibble(fuente = juegos$fuente, perfil_repetido) |>
   group_by(fuente) |>
