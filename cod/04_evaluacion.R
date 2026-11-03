@@ -43,8 +43,10 @@ perfiles <- tibble(fuente = juegos$fuente, perfil_repetido) |>
   summarise(pct_perfil_repetido = mean(perfil_repetido))
 
 nunca_recomendados <- map(listas, \(lista) {
-  veces <- tabulate(list_c(lista), nbins = n_juegos)
-  tibble(fuente = juegos$fuente, nunca = veces == 0)
+  tibble(
+    fuente = juegos$fuente,
+    nunca  = !(seq_len(n_juegos) %in% unlist(lista))
+  )
 }) |>
   list_rbind(names_to = "medida") |>
   group_by(medida, fuente) |>
