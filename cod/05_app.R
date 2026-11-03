@@ -197,7 +197,7 @@ server <- function(input, output, session) {
     d <- d |>
       mutate(
         destacado = row_number() == 1,
-        y         = fct_reorder(str_trunc(titulo, 40), similitud),
+        y = fct_rev(fct_inorder(str_trunc(titulo, 40))),
         etiqueta  = str_c(round(similitud * 100), " %")
       )
     
