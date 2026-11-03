@@ -12,33 +12,30 @@ hay_empate <- function(i, sim) {
   v[n_recomendaciones] == v[n_recomendaciones + 1]
 }
 
-empates <- tibble(
-  fuente  = juegos$fuente,
-  jaccard = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_jaccard),
-  coseno  = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_coseno)
+por_juego <- tibble(
+  fuente            = juegos$fuente,
+  empate_jaccard    = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_jaccard),
+  empate_coseno     = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_coseno),
+  distintos_jaccard = map_int(seq_len(n_juegos), \(i) n_distinct(sim_jaccard[i, ], na.rm = TRUE)),
+  distintos_coseno  = map_int(seq_len(n_juegos), \(i) n_distinct(sim_coseno[i, ], na.rm = TRUE)),
+  perfil_repetido   = map_lgl(seq_len(n_juegos), \(i) any(sim_jaccard[i, ] == 1, na.rm = TRUE))
 )
 
-tabla_empates <- empates |>
+tabla_empates <- por_juego |>
   group_by(fuente) |>
   summarise(
     juegos      = n(),
-    n_jaccard   = sum(jaccard),
-    n_coseno    = sum(coseno),
-    pct_jaccard = mean(jaccard),
-    pct_coseno  = mean(coseno)
+    n_jaccard   = sum(empate_jaccard),
+    n_coseno    = sum(empate_coseno),
+    pct_jaccard = mean(empate_jaccard),
+    pct_coseno  = mean(empate_coseno)
   )
 
-valores_distintos <- tibble(
-  fuente  = juegos$fuente,
-  jaccard = map_int(seq_len(n_juegos), \(i) n_distinct(sim_jaccard[i, ], na.rm = TRUE)),
-  coseno  = map_int(seq_len(n_juegos), \(i) n_distinct(sim_coseno[i, ], na.rm = TRUE))
-) |>
+valores_distintos <- por_juego |>
   group_by(fuente) |>
-  summarise(jaccard = mean(jaccard), coseno = mean(coseno))
+  summarise(jaccard = mean(distintos_jaccard), coseno = mean(distintos_coseno))
 
-perfil_repetido <- map_lgl(seq_len(n_juegos), \(i) any(sim_jaccard[i, ] == 1, na.rm = TRUE))
-
-perfiles <- tibble(fuente = juegos$fuente, perfil_repetido) |>
+perfiles <- por_juego |>
   group_by(fuente) |>
   summarise(pct_perfil_repetido = mean(perfil_repetido))
 
