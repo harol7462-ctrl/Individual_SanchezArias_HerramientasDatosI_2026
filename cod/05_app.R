@@ -85,8 +85,7 @@ ui <- fluidPage(
           uiOutput("galeria"),
           
           div(class = "seccion-clara",
-              h3("Recomendaciones en detalle", tags$small("tabla y similitudes")),
-              tableOutput("tabla"),
+              h3("Similitud con cada recomendación"),
               plotOutput("grafico", height = "auto")
           ),
           
@@ -172,20 +171,6 @@ server <- function(input, output, session) {
     div(class = "rejilla", map(seq_len(nrow(r)), \(i) tarjeta(r[i, ])))
   })
   
-  output$tabla <- renderTable({
-    recs() |>
-      select(
-        Juego        = titulo,
-        Fuente       = fuente,
-        Similitud    = similitud,
-        Calificación = rating,
-        `En común`   = comunes
-      ) |>
-      mutate(
-        Similitud    = round(Similitud, 3),
-        Calificación = round(Calificación, 1)
-      )
-  })
   
   output$grafico <- renderPlot({
     d <- recs()
