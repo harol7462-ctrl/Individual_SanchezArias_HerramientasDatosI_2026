@@ -17,7 +17,7 @@ limpiar_lista <- function(x) {
 
 nintendo <- nintendo_raw |>
   mutate(across(c(meta_score, user_score), \(x) suppressWarnings(as.numeric(x)))) |>
-  transmute(
+  mutate(
     nombre     = str_squish(title),
     anio       = as.integer(str_extract(as.character(date), "\\d{4}")),
     etiquetas  = limpiar_lista(genres),
@@ -33,6 +33,6 @@ nintendo <- nintendo_raw |>
   arrange(nombre, desc(rating)) |>
   distinct(nombre, .keep_all = TRUE) |>
   slice_max(rating, n = n_por_fuente, with_ties = FALSE) |>
-  transmute(nombre, etiquetas, rating, anio, fuente = "Nintendo") 
-
+  mutate(fuente = "Nintendo") |>
+  select(nombre, etiquetas, rating, anio, fuente)
 write_rds(nintendo, here("data", "procesados", "juegos_nintendo.rds"))
