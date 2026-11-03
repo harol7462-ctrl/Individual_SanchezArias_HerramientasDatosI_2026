@@ -174,12 +174,16 @@ server <- function(input, output, session) {
   
   output$tabla <- renderTable({
     recs() |>
-      transmute(
+      select(
         Juego        = titulo,
         Fuente       = fuente,
-        Similitud    = round(similitud, 3),
-        Calificación = round(rating, 1),
+        Similitud    = similitud,
+        Calificación = rating,
         `En común`   = comunes
+      ) |>
+      mutate(
+        Similitud    = round(Similitud, 3),
+        Calificación = round(Calificación, 1)
       )
   })
   
