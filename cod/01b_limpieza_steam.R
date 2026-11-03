@@ -13,8 +13,7 @@ portadas <- read_csv(
   distinct(steam_appid, .keep_all = TRUE)
 
 steam <- steam_raw |>
-  transmute(
-    appid,
+  mutate(
     nombre    = str_squish(name),
     anio      = as.integer(str_extract(as.character(release_date), "\\d{4}")),
     etiquetas = str_c(genres, steamspy_tags, sep = ";") |>
@@ -28,6 +27,7 @@ steam <- steam_raw |>
   distinct(nombre, .keep_all = TRUE) |>
   slice_max(votos, n = n_por_fuente, with_ties = FALSE) |>
   left_join(portadas, by = c("appid" = "steam_appid")) |>
-  transmute(nombre, etiquetas, rating, anio, fuente = "Steam", header_image)
+  mutate(fuente = "Steam") |>
+  select(nombre, etiquetas, rating, anio, fuente, header_image)
 
 write_rds(steam, here("data", "procesados", "juegos_steam.rds"))
