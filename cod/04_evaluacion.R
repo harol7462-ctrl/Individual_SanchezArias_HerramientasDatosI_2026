@@ -53,7 +53,7 @@ nunca_recomendados <- map(listas, \(lista) {
 coincidencia <- tibble(
   fuente        = juegos$fuente,
   n_etiquetas   = n_etiquetas,
-  coinciden     = map2_int(listas$jaccard, listas$coseno, \(a, b) length(intersect(a, b))),
+  coinciden     = map2_int(listas$jaccard, listas$coseno, \(a, b) sum(a %in% b)),
   mismo_primero = map2_lgl(listas$jaccard, listas$coseno, \(a, b) a[1] == b[1])
 )
 
