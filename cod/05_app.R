@@ -5,7 +5,7 @@ library(here)
 source(here("cod", "03_modelo.R"))
 
 lista_juegos <- sort(juegos$titulo)
-acento       <- "#1B7F8E"
+acento       <- "#66C0F4"
 
 normalizar <- function(x) {
   str_to_lower(stringi::stri_trans_general(x, "Latin-ASCII"))
@@ -203,8 +203,8 @@ server <- function(input, output, session) {
     
     ggplot(d, aes(x = similitud, y = y, fill = destacado)) +
       geom_col(width = 0.7) +
-      geom_text(aes(label = etiqueta), hjust = -0.25, size = 3.8, colour = "grey30") +
-      scale_fill_manual(values = c(`TRUE` = acento, `FALSE` = "grey80"), guide = "none") +
+      geom_text(aes(label = etiqueta), hjust = -0.25, size = 3.8, colour = "#C6D4DF") +
+      scale_fill_manual(values = c(`TRUE` = acento, `FALSE` = "#3D5870"), guide = "none") +
       scale_x_continuous(expand = expansion(mult = c(0, 0.15))) +
       labs(
         title    = str_wrap(str_c("Lo más parecido a ", elegido$nombre, " es ", d$nombre[1]), 80),
@@ -215,14 +215,17 @@ server <- function(input, output, session) {
       ) +
       theme_minimal(base_size = 13) +
       theme(
+        text                = element_text(colour = "#C6D4DF"),
+        plot.background     = element_rect(fill = NA, colour = NA),
+        panel.background    = element_rect(fill = NA, colour = NA),
         panel.grid.major    = element_blank(),
         panel.grid.minor    = element_blank(),
         axis.text.x         = element_blank(),
-        axis.text.y         = element_text(face = "bold", size = 12.5, colour = "grey10"),
+        axis.text.y         = element_text(face = "bold", size = 12.5, colour = "#FFFFFF"),
         plot.title.position = "plot",
-        plot.title          = element_text(face = "bold")
+        plot.title          = element_text(face = "bold", colour = "#FFFFFF")
       )
-  }, height = function() 120 + 36 * input$n)
+  }, height = function() 120 + 36 * input$n, bg = "transparent")
 }
 
 shinyApp(ui, server) 
