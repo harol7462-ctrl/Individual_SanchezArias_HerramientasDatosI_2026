@@ -28,7 +28,6 @@ nintendo <- nintendo_raw |>
   mutate(fuente = "Nintendo") |>
   select(nombre, etiquetas, rating, anio, fuente) |>
   filter(!is.na(nombre), !is.na(etiquetas), etiquetas != "", !is.na(rating)) |>
-  filter(!exigir_meta | tiene_meta) |>
   arrange(nombre, desc(rating)) |>
   distinct(nombre, .keep_all = TRUE) |>
   slice_max(rating, n = n_por_fuente, with_ties = FALSE) |>
