@@ -131,9 +131,10 @@ body {
 .selectize-dropdown {
   border: 1px solid var(--campo);
   border-radius: 0 0 2px 2px;
-  background: var(--fondo-oscuro);
+  background: #000000;
   color: var(--texto);
 }
+.selectize-dropdown-content { background: #000000; }
 .selectize-dropdown .active { background: var(--campo); color: var(--blanco); }
 
 /* Deslizador */
