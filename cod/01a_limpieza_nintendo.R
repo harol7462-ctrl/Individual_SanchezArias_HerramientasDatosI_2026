@@ -14,17 +14,19 @@ limpiar_lista <- function(x) {
 } 
 
 nintendo <- nintendo_raw |>
+  filter(!is.na(meta_score)) |>
   mutate(
-    nombre     = str_squish(title),
-    anio       = as.integer(str_extract(as.character(date), "\\d{4}")),
-    etiquetas  = limpiar_lista(genres),
-    tiene_meta = !is.na(meta_score),
-    rating     = case_when(
-      !is.na(meta_score) & !is.na(user_score) ~ (meta_score / 10 + user_score) / 2,
-      !is.na(meta_score)                      ~ meta_score / 10,
-      !is.na(user_score)                      ~ user_score
-    )
+    nombre    = str_squish(title),
+    anio      = as.integer(str_extract(as.character(date), "\\d{4}")),
+    etiquetas = limpiar_lista(genres),
+    rating    = if_else(is.na(user_score), meta_score / 10, (meta_score / 10 + user_score) / 2)
   ) |>
+  filter(!is.na(nombre), etiquetas != "") |>
+  arrange(nombre, desc(rating)) |>
+  distinct(nombre, .keep_all = TRUE) |>
+  slice_max(rating, n = n_por_fuente, with_ties = FALSE) |>
+  mutate(fuente = "Nintendo") |>
+  select(nombre, etiquetas, rating, anio, fuente) |>
   filter(!is.na(nombre), !is.na(etiquetas), etiquetas != "", !is.na(rating)) |>
   filter(!exigir_meta | tiene_meta) |>
   arrange(nombre, desc(rating)) |>
@@ -32,4 +34,5 @@ nintendo <- nintendo_raw |>
   slice_max(rating, n = n_por_fuente, with_ties = FALSE) |>
   mutate(fuente = "Nintendo") |>
   select(nombre, etiquetas, rating, anio, fuente)
+
 write_rds(nintendo, here("data", "procesados", "juegos_nintendo.rds"))
