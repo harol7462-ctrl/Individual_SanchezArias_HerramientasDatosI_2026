@@ -5,7 +5,7 @@ source(here("config", "parametros.R"))
 
 steam_raw <- read_csv(here("data", "raw", "steam.csv"), show_col_types = FALSE)
 
-portadas <- read_csv(
+portadas_steam <- read_csv(
   here("data", "raw", "steam_media_data.csv"),
   col_select = c(steam_appid, header_image),
   show_col_types = FALSE
@@ -28,7 +28,7 @@ steam <- steam_raw |>
   slice_max(votos, n = 1, with_ties = FALSE) |>
   ungroup() |>
   slice_max(votos, n = n_por_fuente, with_ties = FALSE) |>
-  left_join(portadas, by = c("appid" = "steam_appid")) |>
+  left_join(portadas_steam, by = c("appid" = "steam_appid")) |>
   mutate(fuente = "Steam") |>
   select(nombre, etiquetas, rating, anio, fuente, header_image)
 
