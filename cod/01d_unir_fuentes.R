@@ -27,10 +27,7 @@ equivalencias <- c(
 )
 
 unificar_etiquetas <- function(texto) {
-  map_chr(texto, \(e) {
-    hay <- map_lgl(equivalencias, \(patron) str_detect(e, patron))
-    str_c(names(equivalencias)[hay], collapse = "|")
-  })
+  map_chr(texto, \(e) str_c(names(equivalencias)[str_detect(e, equivalencias)], collapse = "|"))
 }
 
 juegos <- bind_rows(nintendo, steam) |>
