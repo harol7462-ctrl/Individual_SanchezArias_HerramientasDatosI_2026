@@ -41,7 +41,6 @@ recomendar <- function(titulo, sim, n = n_recomendaciones, solo_fuente = NULL) {
   i <- which(juegos$titulo == titulo)
 
   posiciones <- ordenar_vecinos(i, sim)
-  posiciones <- posiciones[posiciones != i]
   if (!is.null(solo_fuente)) {
     posiciones <- posiciones[juegos$fuente[posiciones] == solo_fuente]
   }
