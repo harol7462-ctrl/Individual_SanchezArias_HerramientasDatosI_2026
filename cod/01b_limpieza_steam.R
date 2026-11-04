@@ -24,7 +24,9 @@ steam <- steam_raw |>
     rating    = 10 * positive_ratings / votos
   ) |>
   filter(!is.na(nombre), !is.na(etiquetas), votos >= min_votos_steam) |>
-  distinct(nombre, .keep_all = TRUE) |>
+  group_by(nombre) |>
+  slice_max(votos, n = 1, with_ties = FALSE) |>
+  ungroup() |>
   slice_max(votos, n = n_por_fuente, with_ties = FALSE) |>
   left_join(portadas, by = c("appid" = "steam_appid")) |>
   mutate(fuente = "Steam") |>
