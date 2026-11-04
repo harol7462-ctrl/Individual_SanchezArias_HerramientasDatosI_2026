@@ -14,13 +14,14 @@ cache <- if (file.exists(ruta_cache)) {
   tibble(nombre = character(), nombre_rawg = character(), header_image = character())
 }
 
+buscar_json <- possibly(fromJSON, otherwise = NULL)
 buscar_portada <- function(nombre) {
   url <- str_c(
     "https://api.rawg.io/api/games?key=", rawg_key,
     "&search=", URLencode(nombre, reserved = TRUE),
     "&search_precise=true&page_size=1"
   )
-  respuesta <- tryCatch(fromJSON(url), error = \(e) NULL)
+  respuesta <- buscar_json(url)
   Sys.sleep(0.3)
   if (is.null(respuesta)) return(NULL)
 
