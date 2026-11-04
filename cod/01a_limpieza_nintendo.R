@@ -21,12 +21,6 @@ nintendo <- nintendo_raw |>
     etiquetas = limpiar_lista(genres),
     rating    = if_else(is.na(user_score), meta_score / 10, (meta_score / 10 + user_score) / 2)
   ) |>
-  filter(!is.na(nombre), etiquetas != "") |>
-  arrange(nombre, desc(rating)) |>
-  distinct(nombre, .keep_all = TRUE) |>
-  slice_max(rating, n = n_por_fuente, with_ties = FALSE) |>
-  mutate(fuente = "Nintendo") |>
-  select(nombre, etiquetas, rating, anio, fuente) |>
   filter(!is.na(nombre), !is.na(etiquetas), etiquetas != "", !is.na(rating)) |>
   arrange(nombre, desc(rating)) |>
   distinct(nombre, .keep_all = TRUE) |>
