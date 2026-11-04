@@ -79,6 +79,17 @@ veces_recomendado <- map(listas, \(lista) {
 cobertura <- veces_recomendado |>
   summarise(cobertura = mean(veces > 0), .by = c(medida, fuente))
 
+n_comunes <- matriz_bin %*% t(matriz_bin)
+
+comunes_promedio <- map(listas, \(lista) {
+  tibble(
+    fuente  = juegos$fuente,
+    comunes = map2_dbl(seq_len(n_juegos), lista, \(i, recomendados) mean(n_comunes[i, recomendados]))
+  )
+}) |>
+  list_rbind(names_to = "medida") |>
+  summarise(promedio = mean(comunes), .by = c(medida, fuente))
+
 resultados <- list(
   empates                = tabla_empates,
   valores_distintos      = valores_distintos,
