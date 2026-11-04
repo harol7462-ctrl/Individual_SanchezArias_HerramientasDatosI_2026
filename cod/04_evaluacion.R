@@ -68,6 +68,17 @@ coincidencia_etiquetas <- coincidencia |>
   group_by(n_etiquetas) |>
   summarise(juegos = n(), promedio = mean(coinciden))
 
+veces_recomendado <- map(listas, \(lista) {
+  tibble(
+    fuente = juegos$fuente,
+    veces  = map_int(seq_len(n_juegos), \(j) sum(map_lgl(lista, \(rec) j %in% rec)))
+  )
+}) |>
+  list_rbind(names_to = "medida")
+
+cobertura <- veces_recomendado |>
+  summarise(cobertura = mean(veces > 0), .by = c(medida, fuente))
+
 resultados <- list(
   empates                = tabla_empates,
   valores_distintos      = valores_distintos,
