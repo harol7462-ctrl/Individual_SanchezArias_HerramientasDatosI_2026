@@ -249,8 +249,10 @@ body {
 .tarjeta-comunes { margin-top: 8px; font-size: 13px; color: var(--texto-suave); }
 
 /* ---- Tabla de detalle ------------------------------------------ */
-.seccion-clara          { margin-top: 32px; padding: 16px; border-radius: 2px;
-                          background: var(--panel); }
+.seccion-clara          { margin-top: 32px; padding: 16px;
+                          border: 1px solid #3D6A8F; border-radius: 6px;
+                          background: #1B2A3A;
+                          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
 .seccion-clara h3       { margin-top: 0; font-size: 14px; font-weight: 700;
                           letter-spacing: 1px; text-transform: uppercase;
                           color: var(--blanco); }
