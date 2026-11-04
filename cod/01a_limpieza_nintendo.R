@@ -5,8 +5,8 @@ source(here("config", "parametros.R"))
 
 nintendo_raw <- read_csv(here("data", "raw", "nintendo.csv"), show_col_types = FALSE) 
 
-limpiar_lista <- function(x) {
-  x |>
+limpiar_lista <- function(texto) {
+  texto |>
     str_remove_all("[\\[\\]'\"]") |>
     str_to_lower() |>
     str_replace_all(",\\s*", "|") |>
