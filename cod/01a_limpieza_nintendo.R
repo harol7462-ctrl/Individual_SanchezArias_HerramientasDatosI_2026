@@ -1,11 +1,9 @@
 library(tidyverse)
-library(janitor)
 library(here)
 
 source(here("config", "parametros.R"))
 
-nintendo_raw <- read_csv(here("data", "raw", "nintendo.csv"), show_col_types = FALSE) |>
-  clean_names() 
+nintendo_raw <- read_csv(here("data", "raw", "nintendo.csv"), show_col_types = FALSE) 
 
 limpiar_lista <- function(x) {
   x |>
