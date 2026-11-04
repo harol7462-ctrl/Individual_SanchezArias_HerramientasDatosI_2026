@@ -20,7 +20,7 @@ tarjeta <- function(r) {
         style = str_c("background-image: url('", r$header_image, "');"))
   }
   
-  comunes <- if (nzchar(r$comunes)) {
+  comunes <- if (r$comunes != "") {
     str_c("En común: ", r$comunes)
   } else {
     "Sin etiquetas en común"
