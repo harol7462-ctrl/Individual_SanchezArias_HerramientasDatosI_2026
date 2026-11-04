@@ -91,12 +91,10 @@ comunes_promedio <- map(listas, \(lista) {
   summarise(promedio = mean(comunes), .by = c(medida, fuente))
 
 resultados <- list(
-  empates                = tabla_empates,
-  valores_distintos      = valores_distintos,
-  perfiles               = perfiles,
-  nunca_recomendados     = nunca_recomendados,
-  coincidencia_fuente    = coincidencia_fuente,
-  coincidencia_etiquetas = coincidencia_etiquetas
+  empates          = tabla_empates,
+  cobertura        = cobertura,
+  concentracion    = concentracion,
+  comunes_promedio = comunes_promedio
 )
 
 write_rds(resultados, here("data", "procesados", "resultados.rds"))
