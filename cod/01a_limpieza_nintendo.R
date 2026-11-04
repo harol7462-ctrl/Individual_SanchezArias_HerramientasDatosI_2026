@@ -16,7 +16,6 @@ limpiar_lista <- function(x) {
 } 
 
 nintendo <- nintendo_raw |>
-  mutate(across(c(meta_score, user_score), \(x) suppressWarnings(as.numeric(x)))) |>
   mutate(
     nombre     = str_squish(title),
     anio       = as.integer(str_extract(as.character(date), "\\d{4}")),
