@@ -123,6 +123,7 @@ server <- function(input, output, session) {
   })
 
   output$hero <- renderUI({
+    req(input$juego)
     j   <- filter(juegos, titulo == input$juego)
     img <- j$header_image
 
