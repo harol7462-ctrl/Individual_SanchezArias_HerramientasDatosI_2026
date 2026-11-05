@@ -75,7 +75,8 @@ resultados <- list(
   empates          = tabla_empates,
   cobertura        = cobertura,
   concentracion    = concentracion,
-  comunes_promedio = comunes_promedio
+  comunes_promedio = comunes_promedio,
+  coincidencia     = coincidencia_fuente
 )
 
 write_rds(resultados, "data/procesados/resultados.rds")
