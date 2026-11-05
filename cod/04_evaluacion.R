@@ -6,26 +6,31 @@ medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
 
 listas <- map(medidas, \(sim) map(seq_len(n_juegos), lista_top, sim = sim))
 
-hay_empate <- function(i, sim) {
+tamano_empate <- function(i, sim) {
   v <- sort(sim[i, ], decreasing = TRUE)
-  v[n_recomendaciones] == v[n_recomendaciones + 1]
+  if (v[n_recomendaciones] == v[n_recomendaciones + 1]) {
+    sum(v == v[n_recomendaciones])
+  } else {
+    1L
+  }
 }
 
 por_juego <- tibble(
   fuente         = juegos$fuente,
-  empate_jaccard = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_jaccard),
-  empate_coseno  = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_coseno)
+  tamano_jaccard = map_int(seq_len(n_juegos), tamano_empate, sim = sim_jaccard),
+  tamano_coseno  = map_int(seq_len(n_juegos), tamano_empate, sim = sim_coseno)
 )
 
 tabla_empates <- por_juego |>
   group_by(fuente) |>
   summarise(
-    juegos       = n(),
-    n_jaccard    = sum(empate_jaccard),
-    n_coseno     = sum(empate_coseno),
-    pct_jaccard  = mean(empate_jaccard),
-    pct_coseno   = mean(empate_coseno),
-    pct_solo_una = mean(empate_jaccard != empate_coseno)
+    juegos            = n(),
+    promedio_jaccard  = mean(tamano_jaccard),
+    promedio_coseno   = mean(tamano_coseno),
+    maximo_jaccard    = max(tamano_jaccard),
+    maximo_coseno     = max(tamano_coseno),
+    pct_coseno_menor  = mean(tamano_coseno < tamano_jaccard),
+    pct_jaccard_menor = mean(tamano_jaccard < tamano_coseno)
   )
 
 coincidencia <- tibble(
