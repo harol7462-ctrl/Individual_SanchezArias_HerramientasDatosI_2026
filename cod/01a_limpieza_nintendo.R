@@ -8,7 +8,7 @@ nintendo_raw <- read_csv("data/raw/nintendo.csv", show_col_types = FALSE)
 # Se convierte el texto a un formato donde los elementos están separados por "|"
 limpiar_lista <- function(texto) {
   texto |>
-    str_remove_all("[\\[\\]'\"]") |>
+    str_replace_all("[\\[\\]'\"]", "") |>
     str_to_lower() |>
     str_replace_all(",\\s*", "|") |>
     str_replace_all("[^a-z0-9|]+", "_")
