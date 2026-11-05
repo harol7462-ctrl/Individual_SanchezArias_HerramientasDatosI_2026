@@ -20,11 +20,12 @@ por_juego <- tibble(
 tabla_empates <- por_juego |>
   group_by(fuente) |>
   summarise(
-    juegos      = n(),
-    n_jaccard   = sum(empate_jaccard),
-    n_coseno    = sum(empate_coseno),
-    pct_jaccard = mean(empate_jaccard),
-    pct_coseno  = mean(empate_coseno)
+    juegos       = n(),
+    n_jaccard    = sum(empate_jaccard),
+    n_coseno     = sum(empate_coseno),
+    pct_jaccard  = mean(empate_jaccard),
+    pct_coseno   = mean(empate_coseno),
+    pct_solo_una = mean(empate_jaccard != empate_coseno)
   )
 
 coincidencia <- tibble(
