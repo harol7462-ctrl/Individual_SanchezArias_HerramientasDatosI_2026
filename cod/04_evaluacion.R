@@ -12,12 +12,9 @@ hay_empate <- function(i, sim) {
 }
 
 por_juego <- tibble(
-  fuente            = juegos$fuente,
-  empate_jaccard    = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_jaccard),
-  empate_coseno     = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_coseno),
-  distintos_jaccard = map_int(seq_len(n_juegos), \(i) n_distinct(sim_jaccard[i, ], na.rm = TRUE)),
-  distintos_coseno  = map_int(seq_len(n_juegos), \(i) n_distinct(sim_coseno[i, ], na.rm = TRUE)),
-  perfil_repetido   = map_lgl(seq_len(n_juegos), \(i) any(sim_jaccard[i, ] == 1, na.rm = TRUE))
+  fuente         = juegos$fuente,
+  empate_jaccard = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_jaccard),
+  empate_coseno  = map_lgl(seq_len(n_juegos), hay_empate, sim = sim_coseno)
 )
 
 tabla_empates <- por_juego |>
@@ -29,24 +26,6 @@ tabla_empates <- por_juego |>
     pct_jaccard = mean(empate_jaccard),
     pct_coseno  = mean(empate_coseno)
   )
-
-valores_distintos <- por_juego |>
-  group_by(fuente) |>
-  summarise(jaccard = mean(distintos_jaccard), coseno = mean(distintos_coseno))
-
-perfiles <- por_juego |>
-  group_by(fuente) |>
-  summarise(pct_perfil_repetido = mean(perfil_repetido))
-
-nunca_recomendados <- map(listas, \(lista) {
-  tibble(
-    fuente = juegos$fuente,
-    nunca  = !(seq_len(n_juegos) %in% unlist(lista))
-  )
-}) |>
-  list_rbind(names_to = "medida") |>
-  group_by(medida, fuente) |>
-  summarise(pct_nunca = mean(nunca), .groups = "drop")
 
 coincidencia <- tibble(
   fuente        = juegos$fuente,
