@@ -42,7 +42,7 @@ if (file.exists(ruta_clave)) {
   pendientes <- setdiff(nintendo$nombre, cache$nombre)
   nuevos     <- map(pendientes, buscar_portada) |> list_rbind()
 
-  cache <- bind_rows(cache, nuevos) |>
+  cache <- list_rbind(list(cache, nuevos)) |>
     distinct(nombre, .keep_all = TRUE)
   write_csv(cache, ruta_cache)
 }

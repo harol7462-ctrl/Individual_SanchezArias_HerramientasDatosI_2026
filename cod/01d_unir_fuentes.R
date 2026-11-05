@@ -29,7 +29,7 @@ unificar_etiquetas <- function(texto) {
   map_chr(texto, \(e) str_c(names(equivalencias)[str_detect(e, equivalencias)], collapse = "|"))
 }
 
-juegos <- bind_rows(nintendo, steam) |>
+juegos <- list_rbind(list(nintendo, steam)) |>
   mutate(etiquetas = unificar_etiquetas(etiquetas)) |>
   filter(etiquetas != "") |>
   mutate(titulo = str_c(nombre, " (", fuente, ")")) |>
