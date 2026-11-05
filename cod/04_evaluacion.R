@@ -60,21 +60,11 @@ concentracion <- veces_recomendado |>
     .groups = "drop"
   )
 
-comunes_promedio <- map(listas, \(lista) {
-  tibble(
-    fuente  = juegos$fuente,
-    comunes = map2_dbl(seq_len(n_juegos), lista, \(i, recomendados) mean(interseccion[i, recomendados]))
-  )
-}) |>
-  list_rbind(names_to = "medida") |>
-  summarise(promedio = mean(comunes), .by = c(medida, fuente))
-
 resultados <- list(
-  empates          = tabla_empates,
-  cobertura        = cobertura,
-  concentracion    = concentracion,
-  comunes_promedio = comunes_promedio,
-  coincidencia     = coincidencia_fuente
+  empates       = tabla_empates,
+  cobertura     = cobertura,
+  concentracion = concentracion,
+  coincidencia  = coincidencia_fuente
 )
 
 write_rds(resultados, "data/procesados/resultados.rds")
