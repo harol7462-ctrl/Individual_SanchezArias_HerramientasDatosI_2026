@@ -1,9 +1,8 @@
 library(tidyverse)
-library(here)
 
-source(here("config", "parametros.R"))
+source("config/parametros.R")
 
-juegos <- read_rds(here("data", "procesados", "juegos.rds"))
+juegos <- read_rds("data/procesados/juegos.rds")
 
 etiquetas_largo <- juegos |>
   separate_rows(etiquetas, sep = "\\|") |>
@@ -21,4 +20,4 @@ matriz_bin <- etiquetas_largo |>
   column_to_rownames("titulo") |>
   as.matrix() 
 
-write_rds(matriz_bin, here("data", "procesados", "matriz_binaria.rds"))
+write_rds(matriz_bin, "data/procesados/matriz_binaria.rds")

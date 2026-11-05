@@ -1,8 +1,7 @@
 library(shiny)
 library(tidyverse)
-library(here)
 
-source(here("cod", "03_modelo.R"))
+source("cod/03_modelo.R")
 
 lista_juegos <- sort(juegos$titulo)
 acento       <- "#66C0F4"
@@ -42,7 +41,7 @@ tarjeta <- function(r) {
 
 ui <- fluidPage(
   title = "Sistema de recomendación de videojuegos",
-  tags$head(includeCSS(here("cod", "estilo_app.css"))),
+  tags$head(includeCSS("cod/estilo_app.css")),
 
   div(class = "pagina",
 

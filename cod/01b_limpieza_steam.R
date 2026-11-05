@@ -1,13 +1,12 @@
 library(tidyverse)
-library(here)
 
-source(here("config", "parametros.R"))
+source("config/parametros.R")
 
 # Se obtienen los datos originales, sin modificar
-steam_raw <- read_csv(here("data", "raw", "steam.csv"), show_col_types = FALSE)
+steam_raw <- read_csv("data/raw/steam.csv", show_col_types = FALSE)
 
 portadas_steam <- read_csv(
-  here("data", "raw", "steam_media_data.csv"),
+  "data/raw/steam_media_data.csv",
   # Se dejan solo la imagen y el identificador
   col_select = c(steam_appid, header_image),
   # Se oculta el aviso con el tipo de cada columna
@@ -42,4 +41,4 @@ steam <- steam_raw |>
   select(nombre, etiquetas, rating, anio, fuente, header_image)
 
 # Se guardan los datos para el siguiente paso
-write_rds(steam, here("data", "procesados", "juegos_steam.rds"))
+write_rds(steam, "data/procesados/juegos_steam.rds")

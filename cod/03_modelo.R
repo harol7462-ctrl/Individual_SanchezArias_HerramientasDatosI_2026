@@ -1,12 +1,11 @@
 library(tidyverse)
-library(here)
 
-source(here("config", "parametros.R"))
+source("config/parametros.R")
 
-matriz_bin <- read_rds(here("data", "procesados", "matriz_binaria.rds"))
+matriz_bin <- read_rds("data/procesados/matriz_binaria.rds")
 
 juegos <- tibble(titulo = rownames(matriz_bin)) |>
-  left_join(read_rds(here("data", "procesados", "juegos.rds")), by = "titulo")
+  left_join(read_rds("data/procesados/juegos.rds"), by = "titulo")
 
 n_juegos <- nrow(matriz_bin)
 

@@ -1,12 +1,11 @@
 library(tidyverse)
 library(jsonlite)
-library(here)
 
-nintendo <- read_rds(here("data", "procesados", "juegos_nintendo.rds")) |>
+nintendo <- read_rds("data/procesados/juegos_nintendo.rds") |>
   select(-any_of("header_image"))
 
-ruta_clave <- here("config", "clave_rawg.R")
-ruta_cache <- here("data", "raw", "portadas_rawg.csv")
+ruta_clave <- "config/clave_rawg.R"
+ruta_cache <- "data/raw/portadas_rawg.csv"
 
 cache <- if (file.exists(ruta_cache)) {
   read_csv(ruta_cache, show_col_types = FALSE)
@@ -51,4 +50,4 @@ if (file.exists(ruta_clave)) {
 nintendo <- nintendo |>
   left_join(select(cache, nombre, header_image), by = "nombre")
 
-write_rds(nintendo, here("data", "procesados", "juegos_nintendo.rds"))
+write_rds(nintendo, "data/procesados/juegos_nintendo.rds")

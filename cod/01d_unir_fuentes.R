@@ -1,8 +1,7 @@
 library(tidyverse)
-library(here) 
 
-nintendo <- read_rds(here("data", "procesados", "juegos_nintendo.rds"))
-steam    <- read_rds(here("data", "procesados", "juegos_steam.rds"))
+nintendo <- read_rds("data/procesados/juegos_nintendo.rds")
+steam    <- read_rds("data/procesados/juegos_steam.rds")
 
 equivalencias <- c(
   action       = "action|beat_em_up|hack_and_slash",
@@ -37,6 +36,6 @@ juegos <- bind_rows(nintendo, steam) |>
   distinct(titulo, .keep_all = TRUE) |>
   select(titulo, nombre, fuente, etiquetas, rating, anio, header_image)
 
-write_rds(juegos, here("data", "procesados", "juegos.rds"))
+write_rds(juegos, "data/procesados/juegos.rds")
 
 count(juegos, fuente)

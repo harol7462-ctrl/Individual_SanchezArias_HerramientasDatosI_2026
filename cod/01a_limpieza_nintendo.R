@@ -1,10 +1,9 @@
 library(tidyverse)
-library(here)
 
-source(here("config", "parametros.R"))
+source("config/parametros.R")
 
 # Se obtienen los datos originales, sin modificar
-nintendo_raw <- read_csv(here("data", "raw", "nintendo.csv"), show_col_types = FALSE)
+nintendo_raw <- read_csv("data/raw/nintendo.csv", show_col_types = FALSE)
 
 # Se convierte el texto a un formato donde los elementos están separados por "|"
 limpiar_lista <- function(texto) {
@@ -38,4 +37,4 @@ nintendo <- nintendo_raw |>
   select(nombre, etiquetas, rating, anio, fuente)
 
 # Se guarda el resultado para el siguiente paso
-write_rds(nintendo, here("data", "procesados", "juegos_nintendo.rds"))
+write_rds(nintendo, "data/procesados/juegos_nintendo.rds")

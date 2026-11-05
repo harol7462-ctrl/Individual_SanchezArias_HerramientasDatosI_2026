@@ -1,7 +1,6 @@
 library(tidyverse)
-library(here)
 
-source(here("cod", "03_modelo.R"))
+source("cod/03_modelo.R")
 
 medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
 
@@ -105,5 +104,5 @@ resultados <- list(
   comunes_promedio = comunes_promedio
 )
 
-write_rds(resultados, here("data", "procesados", "resultados.rds"))
+write_rds(resultados, "data/procesados/resultados.rds")
 
