@@ -3,8 +3,7 @@ library(tidyverse)
 
 source("cod/03_modelo.R")
 
-lista_juegos <- sort(juegos$titulo)
-acento       <- "#66C0F4"
+acento <- "#66C0F4"
 
 opciones_juegos <- juegos |>
   arrange(titulo) |>
@@ -109,7 +108,7 @@ ui <- fluidPage(
 server <- function(input, output, session) {
 
   updateSelectizeInput(session, "juego", choices = opciones_juegos,
-                       selected = lista_juegos[1], server = TRUE)
+                       selected = opciones_juegos$value[1], server = TRUE)
 
   recs <- reactive({
     req(input$juego)
@@ -154,7 +153,7 @@ server <- function(input, output, session) {
 
   output$grafico <- renderPlot({
     d <- recs()
-    shiny::validate(shiny::need(nrow(d) > 0, "No hay recomendaciones con estos filtros."))
+    validate(need(nrow(d) > 0, "No hay recomendaciones con estos filtros."))
 
     elegido <- filter(juegos, titulo == input$juego)
     medida  <- if (input$medida == "jaccard") "Jaccard" else "coseno"
