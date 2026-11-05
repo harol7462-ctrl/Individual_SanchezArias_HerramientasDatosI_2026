@@ -60,12 +60,10 @@ concentracion <- veces_recomendado |>
     .groups = "drop"
   )
 
-n_comunes <- matriz_bin %*% t(matriz_bin)
-
 comunes_promedio <- map(listas, \(lista) {
   tibble(
     fuente  = juegos$fuente,
-    comunes = map2_dbl(seq_len(n_juegos), lista, \(i, recomendados) mean(n_comunes[i, recomendados]))
+    comunes = map2_dbl(seq_len(n_juegos), lista, \(i, recomendados) mean(interseccion[i, recomendados]))
   )
 }) |>
   list_rbind(names_to = "medida") |>
