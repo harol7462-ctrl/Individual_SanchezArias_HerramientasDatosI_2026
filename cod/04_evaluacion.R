@@ -44,7 +44,7 @@ coincidencia_fuente <- coincidencia |>
 veces_recomendado <- map(listas, \(lista) {
   tibble(
     fuente = juegos$fuente,
-    veces  = map_int(seq_len(n_juegos), \(j) sum(map_lgl(lista, \(rec) j %in% rec)))
+    veces  = map_int(seq_len(n_juegos), \(j) sum(unlist(lista) == j))
   )
 }) |>
   list_rbind(names_to = "medida")
