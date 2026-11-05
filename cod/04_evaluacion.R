@@ -79,6 +79,14 @@ veces_recomendado <- map(listas, \(lista) {
 cobertura <- veces_recomendado |>
   summarise(cobertura = mean(veces > 0), .by = c(medida, fuente))
 
+concentracion <- veces_recomendado |>
+  arrange(medida, fuente, desc(veces)) |>
+  group_by(medida, fuente) |>
+  summarise(
+    concentracion = sum(head(veces, round(0.1 * n()))) / sum(veces),
+    .groups = "drop"
+  )
+
 n_comunes <- matriz_bin %*% t(matriz_bin)
 
 comunes_promedio <- map(listas, \(lista) {
