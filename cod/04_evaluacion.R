@@ -29,7 +29,6 @@ tabla_empates <- por_juego |>
 
 coincidencia <- tibble(
   fuente        = juegos$fuente,
-  n_etiquetas   = n_etiquetas,
   coinciden     = map2_int(listas$jaccard, listas$coseno, \(a, b) sum(a %in% b)),
   mismo_primero = map2_lgl(listas$jaccard, listas$coseno, \(a, b) a[1] == b[1])
 )
@@ -41,10 +40,6 @@ coincidencia_fuente <- coincidencia |>
     pct_identicas     = mean(coinciden == n_recomendaciones),
     pct_mismo_primero = mean(mismo_primero)
   )
-
-coincidencia_etiquetas <- coincidencia |>
-  group_by(n_etiquetas) |>
-  summarise(juegos = n(), promedio = mean(coinciden))
 
 veces_recomendado <- map(listas, \(lista) {
   tibble(
@@ -84,4 +79,5 @@ resultados <- list(
 )
 
 write_rds(resultados, "data/procesados/resultados.rds")
+
 
