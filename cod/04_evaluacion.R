@@ -47,6 +47,18 @@ coincidencia_fuente <- coincidencia |>
     pct_mismo_primero = mean(mismo_primero)
   )
 
+origen <- map(listas, \(lista) {
+  tibble(
+    fuente_elegido     = rep(juegos$fuente, each = n_recomendaciones),
+    fuente_recomendado = juegos$fuente[unlist(lista)]
+  )
+}) |>
+  list_rbind(names_to = "medida") |>
+  count(medida, fuente_elegido, fuente_recomendado) |>
+  group_by(medida, fuente_elegido) |>
+  mutate(pct = n / sum(n)) |>
+  ungroup()
+
 veces_recomendado <- map(listas, \(lista) {
   tibble(
     fuente = juegos$fuente,
@@ -70,7 +82,8 @@ resultados <- list(
   empates       = tabla_empates,
   cobertura     = cobertura,
   concentracion = concentracion,
-  coincidencia  = coincidencia_fuente
+  coincidencia  = coincidencia_fuente,
+  origen        = origen
 )
 
 write_rds(resultados, "data/procesados/resultados.rds")
