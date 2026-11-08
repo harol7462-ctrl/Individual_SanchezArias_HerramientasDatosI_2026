@@ -31,10 +31,10 @@ steam <- steam_raw |>
     rating      = 10 * positive_ratings / total_votos
   ) |>
   filter(!is.na(nombre), !is.na(etiquetas)) |>
-  # Si un juego se repite, se deja la versión con más votos
-  slice_max(total_votos, n = 1, by = nombre, with_ties = FALSE) |>
+  #Si un juego esta en dos fuentes, se deja solo una version
+  distinc(nombre,.keep_all= T) |> 
   # Se conservan los juegos con más votos
-  slice_max(total_votos, n = n_por_fuente, with_ties = FALSE) |>
+  distinct(nombre, .keep_all = TRUE) |>
   # Se agrega la portada de los juegos elegidos
   left_join(portadas_steam, by = c("appid" = "steam_appid")) |>
   mutate(fuente = "Steam") |>
