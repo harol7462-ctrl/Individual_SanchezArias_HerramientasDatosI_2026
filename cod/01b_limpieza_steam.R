@@ -30,7 +30,7 @@ steam <- steam_raw |>
     # La calificación es el porcentaje de reseñas positivas, en escala de 0 a 10
     rating      = 10 * positive_ratings / total_votos
   ) |>
-  filter(!is.na(nombre), !is.na(etiquetas), total_votos >= min_votos_steam) |>
+  filter(!is.na(nombre), !is.na(etiquetas)) |>
   # Si un juego se repite, se deja la versión con más votos
   slice_max(total_votos, n = 1, by = nombre, with_ties = FALSE) |>
   # Se conservan los juegos con más votos
