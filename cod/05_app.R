@@ -32,7 +32,7 @@ tarjeta <- function(r) {
         span(class = "chip chip-fuente", str_to_upper(r$fuente)),
         if (!is.na(r$anio)) span(r$anio),
         span(str_c("similitud ", round(r$similitud * 100), "%")),
-        span(str_c("★ ", round(r$rating, 1)))
+        if (!is.na(r$rating)) span(str_c("★ ", round(r$rating, 1)))
       ),
       div(class = "tarjeta-comunes", comunes)
     )
@@ -143,8 +143,8 @@ server <- function(input, output, session) {
         div(span(class = "chip chip-fuente", str_to_upper(j$fuente)), chips),
         h2(j$nombre),
         div(class = "meta",
-          if (!is.na(j$anio)) str_c(j$anio, "  ·  "),
-          str_c("Calificación ", round(j$rating, 1), "/10")
+          if (!is.na(j$anio)) str_c(j$anio, if (!is.na(j$rating)) "  ·  "),
+          if (!is.na(j$rating)) str_c("Calificación ", round(j$rating, 1), "/10")
         )
       )
     )
