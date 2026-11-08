@@ -36,7 +36,6 @@ juegos <- list_rbind(list(nintendo, steam)) |>
   mutate(etiquetas = unificar_etiquetas(etiquetas)) |>
   filter(etiquetas != "") |>
   mutate(titulo = str_c(nombre, " (", fuente, ")")) |>
-  distinct(titulo, .keep_all = TRUE) |>
 # Se ordena al azar para que el desempate no favorezca a ninguna tienda 
   mutate(orden = sample(n())) |> 
   arrange(orden) |> 
