@@ -7,7 +7,7 @@ steam    <- read_rds("data/procesados/juegos_steam.rds")
 
 equivalencias <- c(
   action       = "action|beat_em_up|hack_and_slash",
-  adventure    = "adventure|point_click|point_and_click,visual_novel",
+  adventure    = "adventure|point_click|point_and_click|visual_novel",
   rpg          = "rpg|role_playing",
   strategy     = "strateg|tactic|turn_based|real_time|^rts$|tower_defense",
   simulation   = "simulat|management|farming",
