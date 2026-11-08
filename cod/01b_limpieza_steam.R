@@ -23,7 +23,7 @@ steam <- steam_raw |>
     # Se unen los géneros con las etiquetas de los usuarios para tener más variedad
     etiquetas   = str_c(genres, steamspy_tags, sep = ";") |>
       str_to_lower() |>
-      str_replace_all("\\s+", "_") |>
+      str_replace_all("[^a-z0-9;]+", "_") |>
       str_replace_all(";", "|"),
     # Como la data de steam no trae calificación, se calcula como el porcentaje de 
     #reseñas positivas, en escala de 0 a 10
