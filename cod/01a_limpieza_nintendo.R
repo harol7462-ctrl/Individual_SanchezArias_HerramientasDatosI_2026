@@ -15,6 +15,7 @@ limpiar_lista <- function(texto) {
 }
 
 # Se limpian los datos y se seleccionan los juegos
+set.seed(semilla) 
 nintendo <- nintendo_raw |>
   mutate(
     # Se quitan espacios sobrantes
