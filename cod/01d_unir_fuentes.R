@@ -43,5 +43,3 @@ juegos <- list_rbind(list(nintendo, steam)) |>
   select(titulo, nombre, fuente, etiquetas, rating, anio, header_image)
 
 write_rds(juegos, "data/procesados/juegos.rds")
-
-count(juegos, fuente)
