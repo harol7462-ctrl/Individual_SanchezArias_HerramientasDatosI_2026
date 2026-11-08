@@ -16,8 +16,6 @@ limpiar_lista <- function(texto) {
 
 # Se limpian los datos y se seleccionan los juegos
 nintendo <- nintendo_raw |>
-  # Para ordenar por calificación se necesita el puntaje de la crítica
-  filter(!is.na(meta_score)) |>
   mutate(
     # Se quitan espacios sobrantes
     nombre    = str_squish(title),
