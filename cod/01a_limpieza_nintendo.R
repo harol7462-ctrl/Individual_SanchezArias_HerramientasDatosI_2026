@@ -29,8 +29,8 @@ nintendo <- nintendo_raw |>
   filter(!is.na(nombre), etiquetas != "") |>
   # Si un juego esta en dos plataformas, se deja solo una 
   distinct(nombre, .keep_all=T)
-  # Se conservan los primeros n juegos según su calificación
-  slice_max(rating, n = n_por_fuente, with_ties = FALSE) |>
+  # Se escogen n juegos
+slice_sample(n = n_por_fuente) |>
   mutate(fuente = "Nintendo") |>
   select(nombre, etiquetas, rating, anio, fuente)
 
