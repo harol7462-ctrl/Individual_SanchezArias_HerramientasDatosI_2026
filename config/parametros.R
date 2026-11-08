@@ -2,7 +2,7 @@
 
 n_recomendaciones <- 5
 
-n_por_fuente <- 200 
+n_por_fuente <- 100
 
 min_votos_steam <- 500 
 
