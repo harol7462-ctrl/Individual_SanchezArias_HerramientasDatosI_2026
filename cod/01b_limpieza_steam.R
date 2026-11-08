@@ -25,10 +25,9 @@ steam <- steam_raw |>
       str_to_lower() |>
       str_replace_all("\\s+", "_") |>
       str_replace_all(";", "|"),
-    # El total de votos es la suma de las reseñas positivas y negativas
-    total_votos = positive_ratings + negative_ratings,
-    # La calificación es el porcentaje de reseñas positivas, en escala de 0 a 10
-    rating      = 10 * positive_ratings / total_votos
+    # Como la data de steam no trae calificación, se calcula como el porcentaje de 
+    #reseñas positivas, en escala de 0 a 10
+    rating      = 10 * positive_ratings / (positive_ratings + negative_ratings) 
   ) |>
   filter(!is.na(nombre), !is.na(etiquetas)) |>
   # Si un juego se repite, se deja una sola versión
