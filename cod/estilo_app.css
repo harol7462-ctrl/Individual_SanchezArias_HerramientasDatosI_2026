@@ -111,7 +111,6 @@ body {
   font-weight: 700;
 }
 .ctl .radio-inline input:focus-visible + span { outline: 2px solid var(--blanco); outline-offset: -2px; }
-.ayuda               { margin-top: 4px; font-size: 12px; color: var(--texto-suave); }
 
 /* Campos de texto y menú desplegable */
 .form-control,
