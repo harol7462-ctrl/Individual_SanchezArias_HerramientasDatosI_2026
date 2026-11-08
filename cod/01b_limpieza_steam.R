@@ -1,7 +1,7 @@
 library(tidyverse)
 
 source("config/parametros.R")
-
+set.seed(semilla)
 # Se obtienen los datos originales, sin modificar
 steam_raw <- read_csv("data/raw/steam.csv", show_col_types = FALSE)
 
@@ -31,10 +31,10 @@ steam <- steam_raw |>
     rating      = 10 * positive_ratings / total_votos
   ) |>
   filter(!is.na(nombre), !is.na(etiquetas)) |>
-  #Si un juego esta en dos fuentes, se deja solo una version
-  distinc(nombre,.keep_all= T) |> 
-  # Se conservan los juegos con más votos
+  # Si un juego se repite, se deja una sola versión
   distinct(nombre, .keep_all = TRUE) |>
+  #Se escogen n juegos al azar 
+  slice_sample(n = n_por_fuente) |> 
   # Se agrega la portada de los juegos elegidos
   left_join(portadas_steam, by = c("appid" = "steam_appid")) |>
   mutate(fuente = "Steam") |>
