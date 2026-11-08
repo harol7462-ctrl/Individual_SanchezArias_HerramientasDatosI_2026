@@ -100,7 +100,6 @@ ui <- fluidPage(
       div(class = "pie",
         "Datos: catálogos de Nintendo y Steam (Kaggle). ",
         "Imágenes: RAWG (rawg.io) y Steam. ",
-        "Cuando varios juegos empatan en similitud, el orden sigue el de la tabla de juegos."
       )
     )
   )
