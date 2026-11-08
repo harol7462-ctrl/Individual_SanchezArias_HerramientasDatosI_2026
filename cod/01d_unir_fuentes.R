@@ -37,8 +37,7 @@ juegos <- list_rbind(list(nintendo, steam)) |>
   filter(etiquetas != "") |>
   mutate(titulo = str_c(nombre, " (", fuente, ")")) |>
 # Se ordena al azar para que el desempate no favorezca a ninguna tienda 
-  mutate(orden = sample(n())) |> 
-  arrange(orden) |> 
+  arrange(sample(n())) |> 
   select(titulo, nombre, fuente, etiquetas, rating, anio, header_image)
 
 write_rds(juegos, "data/procesados/juegos.rds")
