@@ -29,9 +29,9 @@ nintendo <- nintendo_raw |>
   # Se dejan los juegos con nombre y con al menos una etiqueta
   filter(!is.na(nombre), etiquetas != "") |>
   # Si un juego esta en dos plataformas, se deja solo una 
-  distinct(nombre, .keep_all=T)
+  distinct(nombre, .keep_all=TRUE) |> 
   # Se escogen n juegos
-slice_sample(n = n_por_fuente) |>
+  slice_sample(n = n_por_fuente) |>
   mutate(fuente = "Nintendo") |>
   select(nombre, etiquetas, rating, anio, fuente)
 
