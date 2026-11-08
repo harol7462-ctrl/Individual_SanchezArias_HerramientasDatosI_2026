@@ -99,7 +99,7 @@ ui <- fluidPage(
 
       div(class = "pie",
         "Datos: catálogos de Nintendo y Steam (Kaggle). ",
-        "Imágenes: RAWG (rawg.io) y Steam. ",
+        "Imágenes: RAWG (rawg.io) y Steam. "
       )
     )
   )
