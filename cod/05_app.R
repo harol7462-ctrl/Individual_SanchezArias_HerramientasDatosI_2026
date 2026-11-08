@@ -30,6 +30,7 @@ tarjeta <- function(r) {
       div(class = "tarjeta-titulo", r$nombre),
       div(class = "tarjeta-meta",
         span(class = "chip chip-fuente", str_to_upper(r$fuente)),
+        if (!is.na(r$anio)) span(r$anio),
         span(str_c("similitud ", round(r$similitud * 100), "%")),
         span(str_c("★ ", round(r$rating, 1)))
       ),
@@ -141,7 +142,10 @@ server <- function(input, output, session) {
       div(class = "hero-texto",
         div(span(class = "chip chip-fuente", str_to_upper(j$fuente)), chips),
         h2(j$nombre),
-        div(class = "meta", str_c("Calificación ", round(j$rating, 1), "/10"))
+        div(class = "meta",
+          if (!is.na(j$anio)) str_c(j$anio, "  ·  "),
+          str_c("Calificación ", round(j$rating, 1), "/10")
+        )
       )
     )
   })
