@@ -21,12 +21,12 @@ sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * etiquetas_b), 10
 diag(sim_jaccard) <- NA
 diag(sim_coseno)  <- NA
 
-ordenar_vecinos <- function(i, sim) {
+ordenar_por_similitud <- function(i, sim) {
   order(-sim[i, ])
 }
 
 lista_top <- function(i, sim) {
-  ordenar_vecinos(i, sim)[seq_len(n_recomendaciones)]
+  ordenar_por_similitud(i, sim)[seq_len(n_recomendaciones)]
 }
 
 etiquetas_comunes <- function(i, posiciones) {
@@ -39,7 +39,7 @@ etiquetas_comunes <- function(i, posiciones) {
 recomendar <- function(titulo, sim, n = n_recomendaciones, solo_fuente = NULL) {
   i <- which(juegos$titulo == titulo)
 
-  posiciones <- ordenar_vecinos(i, sim)
+  posiciones <- ordenar_por_similitud(i, sim)
   if (!is.null(solo_fuente)) {
     posiciones <- posiciones[juegos$fuente[posiciones] == solo_fuente]
   }
