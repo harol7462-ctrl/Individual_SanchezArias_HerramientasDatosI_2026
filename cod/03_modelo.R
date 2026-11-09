@@ -13,10 +13,10 @@ etiquetas_compartidas <- matriz_bin %*% t(matriz_bin)
 
 n_etiquetas <- rowSums(matriz_bin)
 etiquetas_a <- matrix(n_etiquetas, nrow = n_juegos, ncol = n_juegos)
-n_j <- t(etiquetas_a)
+etiquetas_b <- t(etiquetas_a)
 
-sim_jaccard <- round(etiquetas_compartidas / (etiquetas_a + n_j - etiquetas_compartidas), 10)
-sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * n_j), 10)
+sim_jaccard <- round(etiquetas_compartidas / (etiquetas_a + etiquetas_b - etiquetas_compartidas), 10)
+sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * etiquetas_b), 10)
 
 diag(sim_jaccard) <- NA
 diag(sim_coseno)  <- NA
