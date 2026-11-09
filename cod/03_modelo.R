@@ -8,10 +8,12 @@ juegos <- tibble(titulo = rownames(matriz_bin)) |>
   left_join(read_rds("data/procesados/juegos.rds"), by = "titulo")
 
 n_juegos <- nrow(matriz_bin)
-
+#Al multiplicar la matriz binaria por su transpuesta se obtiene una matriz con la cantidad de etiquetas que 
+#comparte un juego con otro
 etiquetas_compartidas <- matriz_bin %*% t(matriz_bin)
-
+#Vector con la cantidad de etiquetas de cada juego
 n_etiquetas <- rowSums(matriz_bin)
+#Se forma una matriz con la candidad de etiquetas de cada juego, repetida n_juegos veces
 etiquetas_a <- matrix(n_etiquetas, nrow = n_juegos, ncol = n_juegos)
 etiquetas_b <- t(etiquetas_a)
 
