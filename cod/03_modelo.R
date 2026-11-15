@@ -23,12 +23,8 @@ sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * etiquetas_b), 10
 diag(sim_jaccard) <- NA
 diag(sim_coseno)  <- NA
 
-ordenar_por_similitud <- function(i, sim) {
-  order(-sim[i, ])
-}
-
 lista_top <- function(i, sim) {
-  ordenar_por_similitud(i, sim)[seq_len(n_recomendaciones)]
+  order(-sim[i, ])[seq_len(n_recomendaciones)]
 }
 
 etiquetas_comunes <- function(i, posiciones) {
