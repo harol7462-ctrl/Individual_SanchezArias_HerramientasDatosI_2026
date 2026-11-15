@@ -37,7 +37,7 @@ etiquetas_comunes <- function(indice_juego, posiciones) {
 recomendar <- function(titulo, sim, n = n_recomendaciones, solo_fuente = NULL) {
   indice_juego <- which(juegos$titulo == titulo)
 
-  posiciones <- ordenar_por_similitud(indice_juego, sim)
+  posiciones <- lista_top(indice_juego, sim)
   if (!is.null(solo_fuente)) {
     posiciones <- posiciones[juegos$fuente[posiciones] == solo_fuente]
   }
