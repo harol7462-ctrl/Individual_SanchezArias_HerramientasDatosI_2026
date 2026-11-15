@@ -26,7 +26,10 @@ equivalencias <- c(
   sci_fi       = "sci_fi|science_fiction|space",
   casual_family = "family|casual|party|board|card|pinball|parlor|clicker"
 )
-
+# La función recorre las etiquetas de cada videojuego mediante map_chr().
+# Con str_detect(), se detecta si las etiquetas coinciden con alguna equivalencia
+# y, si es el caso, hace el reemplazo. Finalmente, une las etiquetas generalizadas
+# en un solo texto, separándolas con "|".
 unificar_etiquetas <- function(texto) {
   map_chr(texto, \(e) str_c(names(equivalencias)[str_detect(e, equivalencias)], collapse = "|"))
 }
