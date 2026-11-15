@@ -23,8 +23,8 @@ sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * etiquetas_b), 10
 diag(sim_jaccard) <- NA
 diag(sim_coseno)  <- NA
 
-lista_top <- function(indice_juego, sim) {
-  order(-sim[indice_juego, ])[seq_len(n_recomendaciones)]
+lista_top <- function(indice_juego, matriz_similitud) {
+  order(-matriz_similitud[indice_juego, ])[seq_len(n_recomendaciones)]
 }
 
 etiquetas_comunes <- function(indice_juego, posiciones) {
@@ -34,10 +34,10 @@ etiquetas_comunes <- function(indice_juego, posiciones) {
   })
 }
 
-recomendar <- function(titulo, sim, n = n_recomendaciones, solo_fuente = NULL) {
+recomendar <- function(titulo, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL) {
   indice_juego <- which(juegos$titulo == titulo)
 
-  posiciones <- lista_top(indice_juego, sim)
+  posiciones <- lista_top(indice_juego, matriz_similitud)
   if (!is.null(solo_fuente)) {
     posiciones <- posiciones[juegos$fuente[posiciones] == solo_fuente]
   }
@@ -45,7 +45,7 @@ recomendar <- function(titulo, sim, n = n_recomendaciones, solo_fuente = NULL) {
 
   juegos[posiciones, ] |>
     mutate(
-      similitud = sim[indice_juego, posiciones],
+      similitud = matriz_similitud[indice_juego, posiciones],
       comunes   = etiquetas_comunes(indice_juego, posiciones)
     )
 }
