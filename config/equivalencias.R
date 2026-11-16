@@ -23,7 +23,7 @@ equivalencias <- c(
   multiplayer  = "multiplayer|co_op",
   fantasy      = "fantasy",
   sci_fi       = "sci_fi|science_fiction|space",
-  casual_family = "family|casual|party|board|card|pinball|parlor|clicker"
+  casual_family = "family|casual|party|board_|card|pinball|parlor|clicker"
 )
 # La función recorre las etiquetas de cada videojuego mediante map_chr().
 # Con str_detect(), se detecta si las etiquetas coinciden con alguna equivalencia
