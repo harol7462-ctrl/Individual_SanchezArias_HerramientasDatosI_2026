@@ -47,7 +47,7 @@ recomendar <- function(titulo, matriz_similitud, n = n_recomendaciones, solo_fue
   # Con which se encuentra la posición del juego elegido. 
   indice_juego <- which(juegos$titulo == titulo)
   # Se determina posiciones como el vector que devuelve la función lista top
-  posiciones <- ordenar_por_similitud(indice_juego, matriz_similitud)
+  posiciones <- lista_top(indice_juego, matriz_similitud)
   # Si se especifica solo recomendaciones de Nintendo o Steam, se escogen las posiciones
   # cuya fuente coincida.
   if (!is.null(solo_fuente)) {
