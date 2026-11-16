@@ -4,7 +4,7 @@ source("cod/03_modelo.R")
 
 medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
 
-listas <- map(medidas, \(sim) map(seq_len(n_juegos), lista_top, sim = sim))
+listas <- map(medidas, \(sim) map(seq_len(n_juegos), lista_top, matriz_similitud = sim))
 
 tamano_empate <- function(i, sim) {
   v <- sort(sim[i, ], decreasing = TRUE)
