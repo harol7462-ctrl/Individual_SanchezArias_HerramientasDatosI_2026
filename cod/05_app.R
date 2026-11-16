@@ -114,7 +114,7 @@ server <- function(input, output, session) {
     req(input$juego)
     recomendar(
       input$juego,
-      sim         = if (input$medida == "jaccard") sim_jaccard else sim_coseno,
+      matriz_similitud = if (input$medida == "jaccard") sim_jaccard else sim_coseno,
       n           = input$n,
       solo_fuente = if (input$fuente_rec == "todas") NULL else input$fuente_rec
     )
