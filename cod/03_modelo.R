@@ -46,8 +46,10 @@ etiquetas_comunes <- function(indice_juego, posiciones) {
 recomendar <- function(titulo, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL){
   # Con which se encuentra la posición del juego elegido. 
   indice_juego <- which(juegos$titulo == titulo)
-  # Se determina posiciones como el vector que devuelve la función lista top
-  posiciones <- lista_top(indice_juego, matriz_similitud)
+  # Se ordenan todos los juegos de mayor a menor similitud, sin cortar todavía, puesto
+  # que si se filtra por tienda después de tomar los primeros podrían quedar menos de n.
+  # Con na.last = NA se quita el propio juego, que tiene NA en la diagonal.
+  posiciones <- order(-matriz_similitud[indice_juego, ], na.last = NA)
   # Si se especifica solo recomendaciones de Nintendo o Steam, se escogen las posiciones
   # cuya fuente coincida.
   if (!is.null(solo_fuente)) {
