@@ -10,7 +10,7 @@ equivalencias <- c(
   rpg          = "rpg|role_playing",
   strategy     = "strateg|tactic|turn_based|real_time|^rts$|tower_defense",
   simulation   = "simulat|management|farming",
-  sports       = "sport|soccer|football|basketball|golf|baseball|tennis|boxing",
+  sports       = "sport|soccer|football|basketball|golf|baseball|tennis|boxing|wrestling|hockey|volleyball|athletics|snowboarding|skateboarding|skating",
   racing       = "racing|driving|automobile|kart",
   puzzle       = "puzzle|hidden_object",
   platformer   = "platform",
