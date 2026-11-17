@@ -23,6 +23,7 @@ equivalencias <- c(
   multiplayer  = "multiplayer|co_op",
   fantasy      = "fantasy",
   sci_fi       = "sci_fi|science_fiction|space",
+  arcade       = "arcade",
   casual_family = "family|casual|^party$|party_minigame|board_|card|pinball|parlor|clicker"
 )
 # La función recorre las etiquetas de cada videojuego mediante map_chr().
