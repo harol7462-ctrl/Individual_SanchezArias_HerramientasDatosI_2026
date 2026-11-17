@@ -11,7 +11,7 @@ equivalencias <- c(
   strategy     = "strateg|tactic|turn_based|real_time|^rts$|tower_defense",
   simulation   = "simulat|management|farming",
   sports       = "sport|soccer|football|basketball|golf|baseball|tennis|boxing|wrestling|hockey|volleyball|athletics|snowboarding|skateboarding|skating",
-  racing       = "racing|driving|automobile|kart",
+  racing       = "racing|driving|automobile|kart|motocross|motorcycle|motorbike|bikes|offroad|rally",
   puzzle       = "puzzle|hidden_object",
   platformer   = "platform",
   shooter      = "shooter|fps|shoot_em_up|bullet_hell",
