@@ -15,7 +15,7 @@ equivalencias <- c(
   puzzle       = "puzzle|hidden_object",
   platformer   = "platform",
   shooter      = "shooter|fps|shoot_em_up|bullet_hell",
-  fighting     = "fighting",
+  fighting     = "fighting|fighter",
   rhythm_music = "rhythm|music",
   horror       = "horror",
   survival     = "survival",
