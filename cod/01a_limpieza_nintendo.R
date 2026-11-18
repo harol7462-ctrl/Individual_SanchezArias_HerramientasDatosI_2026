@@ -1,6 +1,7 @@
 library(tidyverse)
 
 source("config/parametros.R")
+source("config/equivalencias.R")
 
 # Se obtienen los datos originales, sin modificar
 nintendo_raw <- read_csv("data/raw/nintendo.csv", show_col_types = FALSE)
@@ -30,6 +31,7 @@ nintendo <- nintendo_raw |>
   filter(!is.na(nombre), etiquetas != "") |>
   # Si un juego esta en dos plataformas, se deja solo una 
   distinct(nombre, .keep_all=TRUE) |> 
+  filter(unificar_etiquetas(etiquetas) != "") |>
   # Se escogen n juegos
   slice_sample(n = n_por_fuente) |>
   mutate(fuente = "Nintendo") |>
