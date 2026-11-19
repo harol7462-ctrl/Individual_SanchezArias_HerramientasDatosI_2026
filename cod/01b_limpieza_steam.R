@@ -1,6 +1,7 @@
 library(tidyverse)
 
 source("config/parametros.R")
+source("config/equivalencias.R")
 set.seed(semilla)
 # Se obtienen los datos originales, sin modificar
 steam_raw <- read_csv("data/raw/steam.csv", show_col_types = FALSE)
@@ -32,6 +33,7 @@ steam <- steam_raw |>
   filter(!is.na(nombre), !is.na(etiquetas)) |>
   # Si un juego se repite, se deja una sola versión
   distinct(nombre, .keep_all = TRUE) |>
+  filter(unificar_etiquetas(etiquetas) != "") |>
   #Se escogen n juegos al azar 
   slice_sample(n = n_por_fuente) |> 
   # Se agrega la portada de los juegos elegidos
