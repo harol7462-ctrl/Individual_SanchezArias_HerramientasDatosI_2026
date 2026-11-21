@@ -15,7 +15,11 @@ nintendo <- nintendo_raw |>
       str_to_lower() |>
       str_replace_all(",\\s*", "|") |>
       str_replace_all("[^a-z0-9|]+", "_"),
-    rating    = if_else(is.na(user_score), meta_score / 10, (meta_score / 10 + user_score) / 2),
+    rating    = case_when(
+      is.na(meta_score) ~ user_score,
+      is.na(user_score) ~ meta_score / 10,
+      .default = (meta_score / 10 + user_score) / 2
+    ),
     fuente    = "Nintendo"
   ) |>
   filter(!is.na(nombre), etiquetas != "") |>
