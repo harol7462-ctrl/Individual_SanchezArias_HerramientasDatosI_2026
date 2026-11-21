@@ -6,10 +6,10 @@ medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
 
 listas <- map(medidas, \(sim) map(seq_len(n_juegos), lista_top, matriz_similitud = sim))
 
-tamano_empate <- function(i, sim) {
-  v <- sort(sim[i, ], decreasing = TRUE)
-  if (v[n_recomendaciones] == v[n_recomendaciones + 1]) {
-    sum(v == v[n_recomendaciones])
+tamano_empate <- function(indice_juego, matriz_similitud) {
+  valores <- sort(matriz_similitud[indice_juego, ], decreasing = TRUE)
+  if (valores[n_recomendaciones] == valores[n_recomendaciones + 1]) {
+    sum(valores == valores[n_recomendaciones])
   } else {
     1L
   }
@@ -17,8 +17,8 @@ tamano_empate <- function(i, sim) {
 
 por_juego <- tibble(
   fuente         = juegos$fuente,
-  tamano_jaccard = map_int(seq_len(n_juegos), tamano_empate, sim = sim_jaccard),
-  tamano_coseno  = map_int(seq_len(n_juegos), tamano_empate, sim = sim_coseno)
+  tamano_jaccard = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_jaccard),
+  tamano_coseno  = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_coseno)
 )
 
 tabla_empates <- por_juego |>
@@ -87,5 +87,3 @@ resultados <- list(
 )
 
 write_rds(resultados, "data/procesados/resultados.rds")
-
-
