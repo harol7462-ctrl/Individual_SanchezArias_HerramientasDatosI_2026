@@ -18,7 +18,9 @@ tamano_empate <- function(indice_juego, matriz_similitud) {
 por_juego <- tibble(
   fuente         = juegos$fuente,
   tamano_jaccard = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_jaccard),
-  tamano_coseno  = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_coseno)
+  tamano_coseno  = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_coseno),
+  coinciden      = map2_int(listas$jaccard, listas$coseno, \(a, b) sum(a %in% b)),
+  mismo_primero  = map2_lgl(listas$jaccard, listas$coseno, \(a, b) a[1] == b[1])
 )
 
 tabla_empates <- por_juego |>
@@ -33,13 +35,7 @@ tabla_empates <- por_juego |>
     pct_jaccard_menor = mean(tamano_jaccard < tamano_coseno)
   )
 
-coincidencia <- tibble(
-  fuente        = juegos$fuente,
-  coinciden     = map2_int(listas$jaccard, listas$coseno, \(a, b) sum(a %in% b)),
-  mismo_primero = map2_lgl(listas$jaccard, listas$coseno, \(a, b) a[1] == b[1])
-)
-
-coincidencia_fuente <- coincidencia |>
+coincidencia_fuente <- por_juego |>
   group_by(fuente) |>
   summarise(
     promedio          = mean(coinciden),
