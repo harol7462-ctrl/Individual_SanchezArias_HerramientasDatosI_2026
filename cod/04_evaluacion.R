@@ -64,7 +64,8 @@ veces_recomendado <- map(listas, \(lista) {
   list_rbind(names_to = "medida")
 
 cobertura <- veces_recomendado |>
-  summarise(cobertura = mean(veces > 0), .by = c(medida, fuente))
+  group_by(medida, fuente) |>
+  summarise(cobertura = mean(veces > 0), .groups = "drop")
 
 concentracion <- veces_recomendado |>
   arrange(medida, fuente, desc(veces)) |>
