@@ -22,10 +22,12 @@ sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * etiquetas_b), 10
 # mismo juego debería tener similitud 1). 
 diag(sim_jaccard) <- NA
 diag(sim_coseno)  <- NA
-# La función ordena de manera descendente la fila(vector) del juego elegido. Posteriormente,
-# se devuelven las posiciones que estan en el rango de 1 a n_recomendaciones.
-lista_top <- function(indice_juego, matriz_similitud) {
-  order(-matriz_similitud[indice_juego, ])[seq_len(n_recomendaciones)]
+lista_top <- function(indice_juego, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL) {
+  posiciones <- order(-matriz_similitud[indice_juego, ], na.last = NA)
+  if (!is.null(solo_fuente)) {
+    posiciones <- posiciones[juegos$fuente[posiciones] == solo_fuente]
+  }
+  head(posiciones, n)
 }
 # La función determina cuáles etiquetas comparten los juegos. map_chr recorre las 
 # posiciones de los juegos recomendados, donde j representa la posición de cada uno. 
@@ -43,17 +45,7 @@ etiquetas_comunes <- function(indice_juego, posiciones) {
 recomendar <- function(titulo, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL){
   # Con which se encuentra la posición del juego elegido. 
   indice_juego <- which(juegos$titulo == titulo)
-  # Se ordenan todos los juegos de mayor a menor similitud, sin cortar todavía, puesto
-  # que si se filtra por tienda después de tomar los primeros podrían quedar menos de n.
-  # Con na.last = NA se quita el propio juego, que tiene NA en la diagonal.
-  posiciones <- order(-matriz_similitud[indice_juego, ], na.last = NA)
-  # Si se especifica solo recomendaciones de Nintendo o Steam, se escogen las posiciones
-  # cuya fuente coincida.
-  if (!is.null(solo_fuente)) {
-    posiciones <- posiciones[juegos$fuente[posiciones] == solo_fuente]
-  }
-  # Se muestran solo las primeras n recomendaciones.
-  posiciones <- head(posiciones, n)
+  posiciones <- lista_top(indice_juego, matriz_similitud, n, solo_fuente)
   # A la tabla con los juegos recomendados se le añade la similitud entre 0 y 1, junto
   # con las etiquetas en comun, calculadas con una función anterior.
   juegos[posiciones, ] |>
