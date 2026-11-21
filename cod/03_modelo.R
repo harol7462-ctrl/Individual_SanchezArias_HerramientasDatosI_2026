@@ -3,10 +3,7 @@ library(tidyverse)
 source("config/parametros.R")
 
 matriz_bin <- read_rds("data/procesados/matriz_binaria.rds")
-# Se construye juegos como un tibble cuya columna "titulo" posee los nombres de losjuegos
-# .Con leftjoin se añade la info de juegos.rds(portadas,fuente, entre otras).
-juegos <- tibble(titulo = rownames(matriz_bin)) |>
-  left_join(read_rds("data/procesados/juegos.rds"), by = "titulo")
+juegos <- read_rds("data/procesados/juegos.rds")
 
 n_juegos <- nrow(matriz_bin)
 #Al multiplicar la matriz binaria por su transpuesta se obtiene una matriz con la cantidad de etiquetas que 
