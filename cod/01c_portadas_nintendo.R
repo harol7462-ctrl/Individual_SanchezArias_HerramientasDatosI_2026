@@ -1,7 +1,7 @@
 library(tidyverse)
 library(jsonlite)
 
-nintendo <- read_rds("data/procesados/juegos_nintendo.rds") |>
+nintendo <- readRDS("data/procesados/juegos_nintendo.rds") |>
   select(nombre, etiquetas, rating, anio, fuente)
 
 ruta.cache <- "data/raw/portadas_rawg.csv"
