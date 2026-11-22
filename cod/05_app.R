@@ -3,6 +3,8 @@ library(tidyverse)
 
 source("cod/03_modelo.R")
 
+medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
+
 acento <- "#66C0F4"
 
 opciones_juegos <- juegos |>
@@ -114,7 +116,7 @@ server <- function(input, output, session) {
     req(input$juego)
     recomendar(
       input$juego,
-      matriz_similitud = if (input$medida == "jaccard") sim_jaccard else sim_coseno,
+      matriz_similitud = medidas[[input$medida]],
       n           = input$n,
       solo_fuente = if (input$fuente_rec == "todas") NULL else input$fuente_rec
     )
