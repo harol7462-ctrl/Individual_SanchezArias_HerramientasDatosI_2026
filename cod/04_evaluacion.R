@@ -27,10 +27,9 @@ tabla_empates <- por_juego |>
   group_by(fuente) |>
   summarise(
     juegos            = n(),
+    pct_empate        = mean(tamano_jaccard > 1),
     promedio_jaccard  = mean(tamano_jaccard),
     promedio_coseno   = mean(tamano_coseno),
-    maximo_jaccard    = max(tamano_jaccard),
-    maximo_coseno     = max(tamano_coseno),
     pct_coseno_menor  = mean(tamano_coseno < tamano_jaccard),
     pct_jaccard_menor = mean(tamano_jaccard < tamano_coseno)
   )
