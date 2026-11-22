@@ -2,15 +2,15 @@ library(tidyverse)
 
 source("config/parametros.R")
 
-matriz_bin <- read_rds("data/procesados/matriz_binaria.rds")
+matriz.binaria <- read_rds("data/procesados/matriz_binaria.rds")
 juegos <- read_rds("data/procesados/juegos.rds")
 
-n_juegos <- nrow(matriz_bin)
+n_juegos <- nrow(matriz.binaria)
 #Al multiplicar la matriz binaria por su transpuesta se obtiene una matriz con la cantidad de etiquetas que 
 #comparte un juego con otro
-etiquetas_compartidas <- matriz_bin %*% t(matriz_bin)
+etiquetas_compartidas <- matriz.binaria %*% t(matriz.binaria)
 #Vector con la cantidad de etiquetas de cada juego
-n_etiquetas <- rowSums(matriz_bin)
+n_etiquetas <- rowSums(matriz.binaria)
 #Matrices con la suma y el producto de la cantidad de etiquetas de cada par de juegos
 suma_etiquetas     <- outer(n_etiquetas, n_etiquetas, "+")
 producto_etiquetas <- outer(n_etiquetas, n_etiquetas, "*")
@@ -33,8 +33,8 @@ lista_top <- function(indice_juego, matriz_similitud, n = n_recomendaciones, sol
 
 etiquetas_comunes <- function(indice_juego, posiciones) {
   map_chr(posiciones, \(j) {
-    en_comun <- matriz_bin[indice_juego, ] > 0 & matriz_bin[j, ] > 0
-    str_c(str_replace_all(colnames(matriz_bin)[en_comun], "_", " "), collapse = ", ")
+    en_comun <- matriz.binaria[indice_juego, ] > 0 & matriz.binaria[j, ] > 0
+    str_c(str_replace_all(colnames(matriz.binaria)[en_comun], "_", " "), collapse = ", ")
   })
 }
 
