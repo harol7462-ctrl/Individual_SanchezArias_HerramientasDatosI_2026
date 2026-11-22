@@ -4,11 +4,13 @@ library(jsonlite)
 nintendo <- read_rds("data/procesados/juegos_nintendo.rds") |>
   select(nombre, etiquetas, rating, anio, fuente)
 
-ruta_cache <- "data/raw/portadas_rawg.csv"
+ruta.cache <- "data/raw/portadas_rawg.csv"
 
-cache <- tibble(nombre = character(), nombre_rawg = character(), header_image = character())
-if (file.exists(ruta_cache)) {
-  cache <- read_csv(ruta_cache, show_col_types = FALSE)
+if (file.exists(ruta.cache)) {
+  cache <- read.csv(ruta.cache, fileEncoding = "UTF-8")
+} else {
+  cache <- data.frame(nombre = character(), nombre_rawg = character(),
+                      header_image = character())
 }
 
 buscar_json <- possibly(fromJSON, otherwise = NULL)
@@ -31,7 +33,7 @@ if (file.exists("config/clave_rawg.R")) {
   pendientes <- setdiff(nintendo$nombre, cache$nombre)
   nuevos <- map(pendientes, buscar_portada) |> list_rbind()
   cache <- list_rbind(list(cache, nuevos)) |> distinct(nombre, .keep_all = TRUE)
-  write_csv(cache, ruta_cache)
+  write_csv(cache, ruta.cache)
 }
 
 nintendo <- nintendo |> left_join(select(cache, nombre, header_image), by = "nombre")
