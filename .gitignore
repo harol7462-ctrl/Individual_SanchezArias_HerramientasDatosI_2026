@@ -1,6 +1,7 @@
 data/raw/*
 data/procesados/*
 !data/raw/.gitkeep
+!data/raw/portadas_rawg.csv
 !data/procesados/.gitkeep
 config/clave_rawg.R
 .RData
