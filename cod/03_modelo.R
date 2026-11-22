@@ -29,11 +29,7 @@ lista_top <- function(indice_juego, matriz_similitud, n = n_recomendaciones, sol
   }
   head(posiciones, n)
 }
-# La función determina cuáles etiquetas comparten los juegos. map_chr recorre las 
-# posiciones de los juegos recomendados, donde j representa la posición de cada uno. 
-# en_comun compara las etiquetas de ambos juegos y devuelve TRUE si ambos tienen la 
-# etiqueta y FALSE de lo contrario. Finalmente, se obtienen los nombres de las etiquetas 
-# compartidas, se reemplazan los guiones bajos por espacios y se unen con comas.
+# Devuelve las etiquetas que el juego elegido comparte con cada recomendado, separadas por comas.
 
 etiquetas_comunes <- function(indice_juego, posiciones) {
   map_chr(posiciones, \(j) {
