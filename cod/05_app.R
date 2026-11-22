@@ -1,6 +1,9 @@
 library(shiny)
 library(tidyverse)
 
+# Con el botón Run App, R queda dentro de cod/; se vuelve a la carpeta del proyecto
+if (basename(getwd()) == "cod") setwd("..")
+
 source("cod/03_modelo.R")
 
 medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
