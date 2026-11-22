@@ -13,25 +13,26 @@ if (file.exists(ruta.cache)) {
                       header_image = character())
 }
 
-buscar_json <- possibly(fromJSON, otherwise = NULL)
-buscar_portada <- function(nombre) {
-  url <- str_c("https://api.rawg.io/api/games?key=", rawg_key,
-               "&search=", URLencode(nombre, reserved = TRUE),
-               "&search_precise=true&page_size=1")
-  respuesta <- buscar_json(url)
+buscar.portada <- function(nombre, clave) {
+  url <- paste0("https://api.rawg.io/api/games?key=", clave,
+                "&search=", URLencode(nombre, reserved = TRUE),
+                "&search_precise=true&page_size=1")
+  resultados <- fromJSON(url)$results
   Sys.sleep(0.3)
-  if (is.null(respuesta)) return(NULL)
-  resultado <- respuesta$results
-  if (!is.data.frame(resultado) || nrow(resultado) == 0) {
-    return(tibble(nombre, nombre_rawg = NA_character_, header_image = NA_character_))
+
+  if (length(resultados) == 0) {
+    return(data.frame(nombre = nombre, nombre_rawg = NA, header_image = NA))
   }
-  tibble(nombre, nombre_rawg = resultado$name[1], header_image = resultado$background_image[1])
+
+  data.frame(nombre = nombre,
+             nombre_rawg = resultados$name[1],
+             header_image = resultados$background_image[1])
 }
 
 if (file.exists("config/clave_rawg.R")) {
   source("config/clave_rawg.R")
   pendientes <- setdiff(nintendo$nombre, cache$nombre)
-  nuevos <- map(pendientes, buscar_portada) |> list_rbind()
+  nuevos <- map(pendientes, buscar.portada, clave = rawg_key) |> list_rbind()
   cache <- list_rbind(list(cache, nuevos)) |> distinct(nombre, .keep_all = TRUE)
   write_csv(cache, ruta.cache)
 }
