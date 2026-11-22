@@ -40,4 +40,4 @@ if (file.exists("config/clave_rawg.R")) {
 
 nintendo <- nintendo |> left_join(select(cache, nombre, header_image), by = "nombre")
 
-write_rds(nintendo, "data/procesados/juegos_nintendo.rds")
+saveRDS(nintendo, "data/procesados/juegos_nintendo.rds")
