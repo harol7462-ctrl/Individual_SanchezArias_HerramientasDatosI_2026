@@ -22,7 +22,7 @@ sim_coseno  <- round(etiquetas_compartidas / sqrt(producto_etiquetas), 10)
 # mismo juego debería tener similitud 1). 
 diag(sim_jaccard) <- NA
 diag(sim_coseno)  <- NA
-lista_top <- function(indice_juego, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL) {
+posiciones.recomendadas <- function(indice_juego, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL) {
   posiciones <- order(-matriz_similitud[indice_juego, ], na.last = NA)
   if (!is.null(solo_fuente)) {
     posiciones <- posiciones[juegos$fuente[posiciones] == solo_fuente]
@@ -41,7 +41,7 @@ etiquetas_comunes <- function(indice_juego, posiciones) {
 recomendar <- function(titulo, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL){
   # Con which se encuentra la posición del juego elegido. 
   indice_juego <- which(juegos$titulo == titulo)
-  posiciones <- lista_top(indice_juego, matriz_similitud, n, solo_fuente)
+  posiciones <- posiciones.recomendadas(indice_juego, matriz_similitud, n, solo_fuente)
   # A la tabla con los juegos recomendados se le añade la similitud entre 0 y 1, junto
   # con las etiquetas en comun, calculadas con una función anterior.
   juegos[posiciones, ] |>
