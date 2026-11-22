@@ -4,26 +4,28 @@ source("cod/03_modelo.R")
 
 medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
 
-listas <- map(medidas, \(sim) map(seq_len(n_juegos), posiciones.recomendadas, matriz_similitud = sim))
+listas.recomendacion <- map(medidas, \(sim) map(seq_len(n_juegos), posiciones.recomendadas, matriz_similitud = sim))
 
 tamano_empate <- function(indice_juego, matriz_similitud) {
-  valores <- sort(matriz_similitud[indice_juego, ], decreasing = TRUE)
-  if (valores[n_recomendaciones] == valores[n_recomendaciones + 1]) {
-    sum(valores == valores[n_recomendaciones])
+  similitudes.ordenadas <- sort(matriz_similitud[indice_juego, ], decreasing = TRUE)
+  if (similitudes.ordenadas[n_recomendaciones] == similitudes.ordenadas[n_recomendaciones + 1]) {
+    sum(similitudes.ordenadas == similitudes.ordenadas[n_recomendaciones])
   } else {
     1L
   }
 }
 
-por_juego <- tibble(
+metricas.por.juego <- tibble(
   fuente         = juegos$fuente,
   tamano_jaccard = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_jaccard),
   tamano_coseno  = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_coseno),
-  coinciden      = map2_int(listas$jaccard, listas$coseno, \(a, b) sum(a %in% b)),
-  mismo_primero  = map2_lgl(listas$jaccard, listas$coseno, \(a, b) a[1] == b[1])
+  juegos.en.comun = map2_int(listas.recomendacion$jaccard, listas.recomendacion$coseno,
+                             \(lista.jaccard, lista.coseno) sum(lista.jaccard %in% lista.coseno)),
+  mismo_primero  = map2_lgl(listas.recomendacion$jaccard, listas.recomendacion$coseno,
+                            \(lista.jaccard, lista.coseno) lista.jaccard[1] == lista.coseno[1])
 )
 
-tabla_empates <- por_juego |>
+tabla_empates <- metricas.por.juego |>
   group_by(fuente) |>
   summarise(
     juegos            = n(),
@@ -34,15 +36,15 @@ tabla_empates <- por_juego |>
     pct_jaccard_menor = mean(tamano_jaccard < tamano_coseno)
   )
 
-coincidencia_fuente <- por_juego |>
+tabla.coincidencia <- metricas.por.juego |>
   group_by(fuente) |>
   summarise(
-    promedio          = mean(coinciden),
-    pct_identicas     = mean(coinciden == n_recomendaciones),
+    promedio          = mean(juegos.en.comun),
+    pct_identicas     = mean(juegos.en.comun == n_recomendaciones),
     pct_mismo_primero = mean(mismo_primero)
   )
 
-origen <- map(listas, \(lista) {
+origen <- map(listas.recomendacion, \(lista) {
   tibble(
     fuente_elegido     = rep(juegos$fuente, each = n_recomendaciones),
     fuente_recomendado = juegos$fuente[unlist(lista)]
@@ -54,7 +56,7 @@ origen <- map(listas, \(lista) {
   mutate(pct = n / sum(n)) |>
   ungroup()
 
-veces_recomendado <- map(listas, \(lista) {
+veces_recomendado <- map(listas.recomendacion, \(lista) {
   tibble(
     fuente = juegos$fuente,
     veces  = tabulate(unlist(lista), nbins = n_juegos)
@@ -78,7 +80,7 @@ resultados <- list(
   empates       = tabla_empates,
   cobertura     = cobertura,
   concentracion = concentracion,
-  coincidencia  = coincidencia_fuente,
+  coincidencia  = tabla.coincidencia,
   origen        = origen
 )
 
