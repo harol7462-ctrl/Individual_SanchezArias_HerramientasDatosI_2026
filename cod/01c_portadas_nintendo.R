@@ -33,9 +33,9 @@ if (file.exists("config/clave_rawg.R")) {
   pendientes <- nintendo$nombre[!(nintendo$nombre %in% cache$nombre)]
   for (nombre in pendientes) {
     cache <- rbind(cache, buscar.portada(nombre, rawg_key))
+    write.csv(cache, ruta.cache, row.names = FALSE, fileEncoding = "UTF-8")
     Sys.sleep(0.3)
   }
-  write_csv(cache, ruta.cache)
 }
 
 nintendo <- nintendo |> left_join(select(cache, nombre, header_image), by = "nombre")
