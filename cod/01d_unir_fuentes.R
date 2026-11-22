@@ -10,7 +10,6 @@ source("config/equivalencias.R")
 set.seed(semilla) 
 juegos <- list_rbind(list(nintendo, steam)) |>
   mutate(etiquetas = unificar_etiquetas(etiquetas)) |>
-  filter(etiquetas != "") |>
   mutate(titulo = str_c(nombre, " (", fuente, ")")) |>
 # Se ordena al azar para que el desempate no favorezca a ninguna tienda 
   arrange(sample(n())) |> 
