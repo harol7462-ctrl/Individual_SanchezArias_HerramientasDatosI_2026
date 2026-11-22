@@ -1,11 +1,10 @@
 library(tidyverse)
 
 source("config/parametros.R")
+source("config/equivalencias.R")
 
 nintendo <- read_rds("data/procesados/juegos_nintendo.rds")
 steam    <- read_rds("data/procesados/juegos_steam.rds")
-
-source("config/equivalencias.R")
 
 set.seed(semilla) 
 juegos <- bind_rows(nintendo, steam) |>
