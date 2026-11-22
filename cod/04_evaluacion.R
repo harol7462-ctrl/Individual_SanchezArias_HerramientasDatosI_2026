@@ -58,7 +58,7 @@ origen <- map(listas, \(lista) {
 veces_recomendado <- map(listas, \(lista) {
   tibble(
     fuente = juegos$fuente,
-    veces  = map_int(seq_len(n_juegos), \(j) sum(unlist(lista) == j))
+    veces  = tabulate(unlist(lista), nbins = n_juegos)
   )
 }) |>
   list_rbind(names_to = "medida")
