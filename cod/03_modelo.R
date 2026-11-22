@@ -11,12 +11,12 @@ n_juegos <- nrow(matriz_bin)
 etiquetas_compartidas <- matriz_bin %*% t(matriz_bin)
 #Vector con la cantidad de etiquetas de cada juego
 n_etiquetas <- rowSums(matriz_bin)
-#Se forma una matriz con la candidad de etiquetas de cada juego, repetida n_juegos veces
-etiquetas_a <- matrix(n_etiquetas, nrow = n_juegos, ncol = n_juegos)
-etiquetas_b <- t(etiquetas_a)
+#Matrices con la suma y el producto de la cantidad de etiquetas de cada par de juegos
+suma_etiquetas     <- outer(n_etiquetas, n_etiquetas, "+")
+producto_etiquetas <- outer(n_etiquetas, n_etiquetas, "*")
 
-sim_jaccard <- round(etiquetas_compartidas / (etiquetas_a + etiquetas_b - etiquetas_compartidas), 10)
-sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * etiquetas_b), 10)
+sim_jaccard <- round(etiquetas_compartidas / (suma_etiquetas - etiquetas_compartidas), 10)
+sim_coseno  <- round(etiquetas_compartidas / sqrt(producto_etiquetas), 10)
 # En la diagonal de la matriz se encuentra la similitud de un juego consigo mismo.
 # Se pone NA para evitar que salga en las recomendaciones principales (por ser el
 # mismo juego debería tener similitud 1). 
