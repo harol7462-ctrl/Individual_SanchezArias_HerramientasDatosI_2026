@@ -1,3 +1,6 @@
+# Entrada: los juegos limpios de cada tienda (data/procesados/juegos_nintendo.rds y juegos_steam.rds)
+# Salida: una sola tabla con los juegos de ambas tiendas (data/procesados/juegos.rds)
+
 library(tidyverse)
 
 source("config/parametros.R")
