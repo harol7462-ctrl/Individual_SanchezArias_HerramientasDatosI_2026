@@ -8,7 +8,7 @@ steam    <- read_rds("data/procesados/juegos_steam.rds")
 source("config/equivalencias.R")
 
 set.seed(semilla) 
-juegos <- list_rbind(list(nintendo, steam)) |>
+juegos <- bind_rows(nintendo, steam) |>
   mutate(etiquetas = unificar_etiquetas(etiquetas)) |>
   mutate(titulo = str_c(nombre, " (", fuente, ")")) |>
 # Se ordena al azar para que el desempate no favorezca a ninguna tienda 
