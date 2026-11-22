@@ -18,7 +18,6 @@ buscar.portada <- function(nombre, clave) {
                 "&search=", URLencode(nombre, reserved = TRUE),
                 "&search_precise=true&page_size=1")
   resultados <- fromJSON(url)$results
-  Sys.sleep(0.3)
 
   if (length(resultados) == 0) {
     return(data.frame(nombre = nombre, nombre_rawg = NA, header_image = NA))
@@ -32,8 +31,10 @@ buscar.portada <- function(nombre, clave) {
 if (file.exists("config/clave_rawg.R")) {
   source("config/clave_rawg.R")
   pendientes <- setdiff(nintendo$nombre, cache$nombre)
-  nuevos <- map(pendientes, buscar.portada, clave = rawg_key) |> list_rbind()
-  cache <- list_rbind(list(cache, nuevos)) |> distinct(nombre, .keep_all = TRUE)
+  for (nombre in pendientes) {
+    cache <- rbind(cache, buscar.portada(nombre, rawg_key))
+    Sys.sleep(0.3)
+  }
   write_csv(cache, ruta.cache)
 }
 
