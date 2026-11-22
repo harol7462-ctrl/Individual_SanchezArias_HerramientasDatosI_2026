@@ -1,4 +1,4 @@
-library(tidyverse)
+library(dplyr)
 library(jsonlite)
 
 nintendo <- readRDS("data/procesados/juegos_nintendo.rds") |>
