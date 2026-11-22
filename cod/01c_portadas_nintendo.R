@@ -30,7 +30,7 @@ buscar.portada <- function(nombre, clave) {
 
 if (file.exists("config/clave_rawg.R")) {
   source("config/clave_rawg.R")
-  pendientes <- setdiff(nintendo$nombre, cache$nombre)
+  pendientes <- nintendo$nombre[!(nintendo$nombre %in% cache$nombre)]
   for (nombre in pendientes) {
     cache <- rbind(cache, buscar.portada(nombre, rawg_key))
     Sys.sleep(0.3)
