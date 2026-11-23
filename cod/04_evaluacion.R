@@ -24,6 +24,17 @@ tamano_empate <- function(indice_juego, matriz_similitud) {
   }
 }
 
+# Entrada: la posición de un juego.
+# Salida: el primer lugar en que Jaccard y coseno ordenan distinto a los demás juegos
+# (NA si los ordenan igual).
+# La función ordena todos los juegos con cada medida y, mediante which(), busca los
+# lugares en que no coinciden. Finalmente, se queda con el primero.
+primera_diferencia <- function(indice_juego) {
+  orden_jaccard <- posiciones_recomendadas(indice_juego, sim_jaccard, n = n_juegos)
+  orden_coseno  <- posiciones_recomendadas(indice_juego, sim_coseno, n = n_juegos)
+  which(orden_jaccard != orden_coseno)[1]
+}
+
 metricas_por_juego <- tibble(
   fuente         = juegos$fuente,
   tamano_jaccard = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_jaccard),
@@ -33,7 +44,8 @@ metricas_por_juego <- tibble(
   juegos_en_comun = map2_int(listas_recomendacion$jaccard, listas_recomendacion$coseno,
                              \(lista_jaccard, lista_coseno) sum(lista_jaccard %in% lista_coseno)),
   mismo_primero  = map2_lgl(listas_recomendacion$jaccard, listas_recomendacion$coseno,
-                            \(lista_jaccard, lista_coseno) lista_jaccard[1] == lista_coseno[1])
+                            \(lista_jaccard, lista_coseno) lista_jaccard[1] == lista_coseno[1]),
+  primera_dif    = map_int(seq_len(n_juegos), primera_diferencia)
 )
 
 tabla_empates <- metricas_por_juego |>
@@ -53,6 +65,13 @@ tabla_coincidencia <- metricas_por_juego |>
     promedio          = mean(juegos_en_comun),
     pct_identicas     = mean(juegos_en_comun == n_recomendaciones),
     pct_mismo_primero = mean(mismo_primero)
+  )
+
+tabla_orden <- metricas_por_juego |>
+  group_by(fuente) |>
+  summarise(
+    juegos_distintos = sum(!is.na(primera_dif)),
+    primer_lugar     = min(primera_dif, na.rm = TRUE)
   )
 
 origen <- map(listas_recomendacion, \(lista) {
@@ -95,6 +114,7 @@ resultados <- list(
   cobertura     = cobertura,
   concentracion = concentracion,
   coincidencia  = tabla_coincidencia,
+  orden         = tabla_orden,
   origen        = origen
 )
 
