@@ -1,3 +1,6 @@
+# Entrada: la matriz binaria y los juegos (data/procesados/matriz_binaria.rds y juegos.rds)
+# Salida: las matrices de similitud de Jaccard y coseno, junto con las funciones para recomendar
+
 library(tidyverse)
 
 source("config/parametros.R")
@@ -11,10 +14,13 @@ n_juegos <- nrow(matriz_binaria)
 etiquetas_compartidas <- matriz_binaria %*% t(matriz_binaria)
 #Vector con la cantidad de etiquetas de cada juego
 n_etiquetas <- rowSums(matriz_binaria)
-#Matrices con la suma y el producto de la cantidad de etiquetas de cada par de juegos
+# Con outer() se forman las matrices con la suma y el producto de la cantidad de
+# etiquetas de cada par de juegos (se usan en los divisores de Jaccard y coseno).
 suma_etiquetas     <- outer(n_etiquetas, n_etiquetas, "+")
 producto_etiquetas <- outer(n_etiquetas, n_etiquetas, "*")
 
+# Se redondea a 10 decimales para que dos similitudes iguales no queden distintas
+# por errores de la computadora, si no los empates no se detectan bien.
 sim_jaccard <- round(etiquetas_compartidas / (suma_etiquetas - etiquetas_compartidas), 10)
 sim_coseno  <- round(etiquetas_compartidas / sqrt(producto_etiquetas), 10)
 # En la diagonal de la matriz se encuentra la similitud de un juego consigo mismo.
@@ -22,6 +28,12 @@ sim_coseno  <- round(etiquetas_compartidas / sqrt(producto_etiquetas), 10)
 # mismo juego debería tener similitud 1). 
 diag(sim_jaccard) <- NA
 diag(sim_coseno)  <- NA
+
+# Entrada: la posición del juego elegido, la matriz de similitud, la cantidad de
+# recomendaciones y la tienda (opcional).
+# Salida: las posiciones de los juegos más similares, de mayor a menor.
+# La función ordena los juegos mediante order() y, con na.last = NA, deja fuera el
+# propio juego. Finalmente, si se escogió una tienda, se quedan solo los de esa tienda.
 posiciones_recomendadas <- function(indice_juego, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL) {
   posiciones <- order(-matriz_similitud[indice_juego, ], na.last = NA)
   if (!is.null(solo_fuente)) {
