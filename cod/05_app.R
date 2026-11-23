@@ -1,3 +1,6 @@
+# Entrada: las matrices de similitud, los juegos y las funciones de cod/03_modelo.R
+# Salida: la aplicación para consultar las recomendaciones
+
 library(shiny)
 library(tidyverse)
 
@@ -15,6 +18,8 @@ opciones_juegos <- juegos |>
   mutate(value = titulo, label = titulo, header_image = replace_na(header_image, "")) |>
   select(value, label, header_image)
 
+# Entrada: una fila de la tabla de juegos recomendados.
+# Salida: la tarjeta del juego, con su portada, sus datos y las etiquetas en común.
 tarjeta <- function(r) {
   portada <- if (is.na(r$header_image)) {
     div(class = "tarjeta-img sin-imagen")
@@ -63,6 +68,8 @@ ui <- fluidPage(
             "juego", "Elige un juego", choices = NULL, width = "100%",
             options = list(
               maxOptions = 30,
+              # Código en JavaScript para que el buscador muestre la portada junto al nombre
+              # de cada juego (si no tiene, deja un espacio vacío).
               render = I("{
                 option: function(item, escape) {
                   var img = item.header_image
@@ -194,6 +201,7 @@ server <- function(input, output, session) {
         plot.title.position = "plot",
         plot.title          = element_text(face = "bold", colour = "#FFFFFF")
       )
+    # La altura del gráfico crece según la cantidad de recomendaciones.
   }, height = function() 120 + 36 * input$n, bg = "transparent")
 }
 
