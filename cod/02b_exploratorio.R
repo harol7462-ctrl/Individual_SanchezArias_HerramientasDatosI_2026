@@ -5,11 +5,12 @@
 library(tidyverse)
 
 juegos <- read_rds("data/procesados/juegos.rds")
+matriz_binaria <- read_rds("data/procesados/matriz_binaria.rds")
 
 # Se cuenta la cantidad de etiquetas de cada juego (una más que la cantidad de "|") y,
 # con add_count(), cuántos juegos de ambas tiendas tienen la misma combinación.
 juegos_etiquetas <- juegos |>
-  mutate(n_etiquetas = str_count(etiquetas, fixed("|")) + 1) |>
+  mutate(n_etiquetas = rowSums(matriz_binaria)) |>
   add_count(etiquetas, name = "misma_combinacion")
 
 # Un juego con combinación repetida la comparte con al menos otros cinco, es decir,
