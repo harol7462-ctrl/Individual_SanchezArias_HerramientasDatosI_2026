@@ -5,11 +5,14 @@ library(tidyverse)
 
 source("config/parametros.R")
 source("config/equivalencias.R")
-
+# Se leen los datos almacenados anteriormente. 
 nintendo <- read_rds("data/procesados/juegos_nintendo.rds")
 steam    <- read_rds("data/procesados/juegos_steam.rds")
-
+# Se establece la semilla
 set.seed(semilla) 
+# Se ponen los juegos de ambas tiendas en una sola tabla, se cambian las etiquetas por 
+# categorias comunes y se pone el titulo del juego junto a la tienda. Esto ultimo permite
+# distinguir en caso de que un juego pertenezca a dos tiendas.
 juegos <- bind_rows(nintendo, steam) |>
   mutate(etiquetas = unificar_etiquetas(etiquetas),
          titulo    = str_c(nombre, " (", fuente, ")")) |>
