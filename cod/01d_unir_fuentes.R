@@ -16,7 +16,9 @@ set.seed(semilla)
 juegos <- bind_rows(nintendo, steam) |>
   mutate(etiquetas = unificar_etiquetas(etiquetas),
          titulo    = str_c(nombre, " (", fuente, ")")) |>
-# Se ordena al azar para que el desempate no favorezca a ninguna tienda 
+  # bind_rows() deja primero los juegos de Nintendo y, en los empates, se recomienda el
+  # juego que aparece antes en la tabla. Entonces se ordena al azar con sample() para que
+  # los juegos de Nintendo no tengan ventaja de ser recomendados con respecto a Steam. 
   arrange(sample(n())) |> 
   select(titulo, nombre, fuente, etiquetas, rating, anio, header_image)
 
