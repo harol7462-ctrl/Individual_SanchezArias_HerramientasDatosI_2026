@@ -16,13 +16,13 @@ etiquetas_compartidas <- matriz_binaria %*% t(matriz_binaria)
 n_etiquetas <- rowSums(matriz_binaria)
 # Con outer() se forman las matrices con la suma y el producto de la cantidad de
 # etiquetas de cada par de juegos (se usan en los divisores de Jaccard y coseno).
-suma_etiquetas     <- outer(n_etiquetas, n_etiquetas, "+")
-producto_etiquetas <- outer(n_etiquetas, n_etiquetas, "*")
+etiquetas_a <- matrix(n_etiquetas, nrow = n_juegos, ncol = n_juegos)
+etiquetas_b <- t(etiquetas_a)
 
 # Se redondea a 10 decimales para que dos similitudes iguales no queden distintas
 # por errores de la computadora, si no los empates no se detectan bien.
-sim_jaccard <- round(etiquetas_compartidas / (suma_etiquetas - etiquetas_compartidas), 10)
-sim_coseno  <- round(etiquetas_compartidas / sqrt(producto_etiquetas), 10)
+sim_jaccard <- round(etiquetas_compartidas / (etiquetas_a + etiquetas_b - etiquetas_compartidas), 10)
+sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * etiquetas_b), 10)
 # En la diagonal de la matriz se encuentra la similitud de un juego consigo mismo.
 # Se pone NA para evitar que salga en las recomendaciones principales (por ser el
 # mismo juego debería tener similitud 1). 
