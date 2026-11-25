@@ -14,8 +14,11 @@ n_juegos <- nrow(matriz_binaria)
 etiquetas_compartidas <- matriz_binaria %*% t(matriz_binaria)
 #Vector con la cantidad de etiquetas de cada juego
 n_etiquetas <- rowSums(matriz_binaria)
-# Con outer() se forman las matrices con la suma y el producto de la cantidad de
-# etiquetas de cada par de juegos (se usan en los divisores de Jaccard y coseno).
+# Con matrix() se repite en cada columna el vector con la cantidad de etiquetas de cada
+# juego, por lo que etiquetas_a tiene en cada celda la cantidad del juego de la fila.
+# Con t() se transpone la matriz, cambiando filas por columnas, con lo que etiquetas_b
+# tiene la del juego de la columna. Dado que las operaciones son celda por celda, esto
+# permite comparar todos los pares a la vez.
 etiquetas_a <- matrix(n_etiquetas, nrow = n_juegos, ncol = n_juegos)
 etiquetas_b <- t(etiquetas_a)
 
@@ -29,11 +32,11 @@ sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * etiquetas_b), 10
 diag(sim_jaccard) <- NA
 diag(sim_coseno)  <- NA
 
-# Entrada: la posición del juego elegido, la matriz de similitud, la cantidad de
-# recomendaciones y la tienda (opcional).
-# Salida: las posiciones de los juegos más similares, de mayor a menor.
-# La función ordena los juegos mediante order() y, con na.last = NA, deja fuera el
-# propio juego. Finalmente, si se escogió una tienda, se quedan solo los de esa tienda.
+
+# Se buscan los juegos que más etiquetas comparten con el juego elegido. Para obtener las 
+# primeras n_recomendaciones se extrae la fila del juego indicado dentro de la matriz de 
+# similitud y se ordena de mayor a menor. Por ultimo se usa head() para mostrar solo las 
+# recomendaciones requeridas. 
 posiciones_recomendadas <- function(indice_juego, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL) {
   posiciones <- order(-matriz_similitud[indice_juego, ], na.last = NA)
   if (!is.null(solo_fuente)) {
@@ -41,21 +44,24 @@ posiciones_recomendadas <- function(indice_juego, matriz_similitud, n = n_recome
   }
   head(posiciones, n)
 }
-# Devuelve las etiquetas que el juego elegido comparte con cada recomendado, separadas por comas.
-
+# Esta función determina cuáles etiquetas comparte el juego con cada recomendado. Con
+# map_chr() se recorren los recomendados y en_comun indica las etiquetas que tienen ambos.
+# Con colnames() se obtienen los nombres, str_replace_all() cambian los "_" por espacios
+# y str_c() los une. Devuelve un texto por recomendado, con las etiquetas en común separado
+# por comas.
 etiquetas_comunes <- function(indice_juego, posiciones) {
   map_chr(posiciones, \(j) {
     en_comun <- matriz_binaria[indice_juego, ] > 0 & matriz_binaria[j, ] > 0
     str_c(str_replace_all(colnames(matriz_binaria)[en_comun], "_", " "), collapse = ", ")
   })
 }
+# Esta función recomienda juegos a partir de un título. which() encuentra la posición
+# del juego en la matriz juegos y con posiciones_recomendadas() obtiene las recomendaciones
+# . Con mutate() se agrega la similitud y etiquetas compartidas. 
 
 recomendar <- function(titulo, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL){
-  # Con which se encuentra la posición del juego elegido. 
   indice_juego <- which(juegos$titulo == titulo)
   posiciones <- posiciones_recomendadas(indice_juego, matriz_similitud, n, solo_fuente)
-  # A la tabla con los juegos recomendados se le añade la similitud entre 0 y 1, junto
-  # con las etiquetas en comun, calculadas con una función anterior.
   juegos[posiciones, ] |>
     mutate(
       similitud = matriz_similitud[indice_juego, posiciones],
