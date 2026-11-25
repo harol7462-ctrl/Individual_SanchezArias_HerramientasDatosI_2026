@@ -3,7 +3,7 @@
 # Categorías comunes para las etiquetas de Nintendo y Steam. Se guardan aparte
 # puesto que las usan la limpieza de cada tienda y la unión de las fuentes.
 # ------------------------------------------------------------------------------
-
+# Las etiquetas se ponen en categorias más generales para poder comparar juegos de Steam con Juegos de Nintendo.
 equivalencias <- c(
   action       = "action|beat_em_up|hack_and_slash",
   adventure    = "adventure|point_click|point_and_click|visual_novel",
@@ -27,10 +27,10 @@ equivalencias <- c(
   roguelike    = "rogue",
   casual_family = "family|casual|^party$|party_minigame|board_|card|pinball|parlor|clicker"
 )
-# La función recorre las etiquetas de cada videojuego mediante map_chr().
-# Con str_detect(), se detecta si las etiquetas coinciden con alguna equivalencia
-# y, si es el caso, hace el reemplazo. Finalmente, une las etiquetas generalizadas
-# en un solo texto, separándolas con "|".
+# Esta función determina a qué categorías pertenece el juego mediante sus etiquetas.
+# Con map_chr() se recorren los juegos, con str_detect() se buscan palabras clave que
+# coincidan con las categorías comunes y str_c() une sus nombres, separados por "|".
+# Devuelve un texto vacío si sus etiquetas no coinciden con ninguna equivalencia.
 unificar_etiquetas <- function(texto) {
   map_chr(texto, \(e) str_c(names(equivalencias)[str_detect(e, equivalencias)], collapse = "|"))
 }
