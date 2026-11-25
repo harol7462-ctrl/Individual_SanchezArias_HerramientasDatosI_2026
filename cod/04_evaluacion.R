@@ -5,16 +5,20 @@ library(tidyverse)
 
 source("cod/03_modelo.R")
 
+# Se ponen ambas medidas (matrices) en una lista para poder recorrerlas.
 medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
 
-# Con map() se recorren las dos medidas y, para cada una, se obtienen los
-# recomendados de todos los juegos.
+# Se obtienen las recomendaciones de todos los juegos de la muestra con cada medida. 
+# El primer map() recorre las dos medidas y, para cada una, el segundo recorre los 
+# juegos y busca sus recomendados. Queda una lista por medida, con las posiciones 
+# de los recomendados de cada juego.
 listas_recomendacion <- map(medidas, \(sim) map(seq_len(n_juegos), posiciones_recomendadas, matriz_similitud = sim))
 
-# Entrada: la posición de un juego y la matriz de similitud.
-# Salida: la cantidad de juegos empatados en el quinto lugar (1 si no hay empate).
-# La función ordena las similitudes de mayor a menor y revisa si el quinto y el
-# sexto valen lo mismo; si es así, cuenta todos los que tienen ese valor.
+# Aquí se obtiene el número de juegos empatados, osea los que compiten por el quinto lugar.
+# Primero se extrae la fila del juego en la matriz de similitud, luego se ordena descendentemente
+# con sort() # y se revisa si el quinto y el sexto tienen la misma similitud. Si es así, hay empate y
+# con sum() se cuentan todos los juegos que tienen esa similitud. Si no, devuelve 1, pues
+# nadie compite con el quinto (solo él mismo).
 tamano_empate <- function(indice_juego, matriz_similitud) {
   similitudes_ordenadas <- sort(matriz_similitud[indice_juego, ], decreasing = TRUE)
   if (similitudes_ordenadas[n_recomendaciones] == similitudes_ordenadas[n_recomendaciones + 1]) {
@@ -24,30 +28,33 @@ tamano_empate <- function(indice_juego, matriz_similitud) {
   }
 }
 
-# Entrada: la posición de un juego.
-# Salida: el primer lugar en que Jaccard y coseno ordenan distinto a los demás juegos
-# (NA si los ordenan igual).
-# La función ordena todos los juegos con cada medida y, mediante which(), busca los
-# lugares en que no coinciden. Finalmente, se queda con el primero.
+# Se buscan los primeros lugares que Jaccard y Coseno ordenan diferente, si existen. Se ordenan
+# todos los juegos con cada medida, con which() se encuentra los lugares en que no coinciden y
+# con [1] se toma el primero. Devuelve NA si el orden es igual.
 primera_diferencia <- function(indice_juego) {
   orden_jaccard <- posiciones_recomendadas(indice_juego, sim_jaccard, n = n_juegos)
   orden_coseno  <- posiciones_recomendadas(indice_juego, sim_coseno, n = n_juegos)
   which(orden_jaccard != orden_coseno)[1]
 }
 
+# Se hace una tabla con las métricas de cada juego. Con map_int() se recorren los juegos
+# para obtener el tamaño de sus empates. Con map2_int() y map2_lgl() se recorren a la vez
+# las listas de Jaccard y coseno para poder compararlas.
 metricas_por_juego <- tibble(
   fuente         = juegos$fuente,
   tamano_jaccard = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_jaccard),
   tamano_coseno  = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_coseno),
-  # Con map2_int() se recorren a la vez las listas de Jaccard y coseno de cada juego,
-  # y se cuenta con %in% cuántos recomendados están en ambas.
+  # Con %in% se revisa cuáles recomendados de Jaccard están en los de coseno y sum() los cuenta.
   juegos_en_comun = map2_int(listas_recomendacion$jaccard, listas_recomendacion$coseno,
                              \(lista_jaccard, lista_coseno) sum(lista_jaccard %in% lista_coseno)),
+  # Se revisa si el primer recomendado es el mismo con ambas medidas.
   mismo_primero  = map2_lgl(listas_recomendacion$jaccard, listas_recomendacion$coseno,
                             \(lista_jaccard, lista_coseno) lista_jaccard[1] == lista_coseno[1]),
   primera_dif    = map_int(seq_len(n_juegos), primera_diferencia)
 )
 
+# Se resumen los empates de cada tienda. Como TRUE vale 1 y FALSE vale 0, mean() da la
+# proporción de juegos que cumplen la condición.
 tabla_empates <- metricas_por_juego |>
   group_by(fuente) |>
   summarise(
@@ -59,6 +66,8 @@ tabla_empates <- metricas_por_juego |>
     pct_jaccard_menor = mean(tamano_jaccard < tamano_coseno)
   )
 
+# Se resume cuánto coinciden las recomendaciones de ambas medidas en cada tienda con mismo 
+# primer lugar o listas idénticas. 
 tabla_coincidencia <- metricas_por_juego |>
   group_by(fuente) |>
   summarise(
@@ -67,6 +76,8 @@ tabla_coincidencia <- metricas_por_juego |>
     pct_mismo_primero = mean(mismo_primero)
   )
 
+# Se cuentan los juegos que las medidas ordenan distinto (los que no tienen NA) y con min()
+# se obtiene el primer lugar donde ocurre.
 tabla_orden <- metricas_por_juego |>
   group_by(fuente) |>
   summarise(
@@ -74,6 +85,10 @@ tabla_orden <- metricas_por_juego |>
     primer_lugar     = min(primera_dif, na.rm = TRUE)
   )
 
+# Se determina de qué tienda provienen las recomendaciones. Con rep() se repite la tienda
+# del juego elegido para que quede junto a la de cada recomendado y con unlist() se pasan
+# los recomendados a un solo vector. Con list_rbind() se unen las tablas de ambas medidas
+# y por último se calcula la proporción de cada tienda.
 origen <- map(listas_recomendacion, \(lista) {
   tibble(
     fuente_elegido     = rep(juegos$fuente, each = n_recomendaciones),
@@ -86,29 +101,34 @@ origen <- map(listas_recomendacion, \(lista) {
   mutate(pct = n / sum(n)) |>
   ungroup()
 
+# Se cuenta cuántas veces se recomienda cada juego, lo cual se usa para la cobertura y la
+# concentración. tabulate() cuenta las veces que aparece cada juego en las listas y pone 0
+# a los que nunca se recomiendan.
 veces_recomendado <- map(listas_recomendacion, \(lista) {
   tibble(
     fuente = juegos$fuente,
-    # Cuenta cuántas veces fue recomendado cada juego mediante tabulate().
     veces  = tabulate(unlist(lista), nbins = n_juegos)
   )
 }) |>
   list_rbind(names_to = "medida")
 
+# Se calcula la proporción de juegos que se recomiendan al menos una vez.
 cobertura <- veces_recomendado |>
   group_by(medida, fuente) |>
   summarise(cobertura = mean(veces > 0), .groups = "drop")
 
+# Se calcula qué parte de las recomendaciones se lleva el 10 % de los juegos más recomendados.
+# Primero se ordenan de mayor a menor con arrange(), head() toma el 10 % y se divide
+# entre el total de recomendaciones.
 concentracion <- veces_recomendado |>
   arrange(medida, fuente, desc(veces)) |>
   group_by(medida, fuente) |>
   summarise(
-    # Se suma lo que recibe el 10 % de los juegos más recomendados (head() toma los
-    # primeros, que ya están ordenados) y se divide entre el total de recomendaciones.
     concentracion = sum(head(veces, round(0.1 * n()))) / sum(veces),
     .groups = "drop"
   )
 
+# Se juntan todas las tablas en una lista para guardarlas en un solo archivo.
 resultados <- list(
   empates       = tabla_empates,
   cobertura     = cobertura,
@@ -118,4 +138,5 @@ resultados <- list(
   origen        = origen
 )
 
+# Se guardan los resultados.
 write_rds(resultados, "data/procesados/resultados.rds")
