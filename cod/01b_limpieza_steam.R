@@ -31,7 +31,7 @@ steam <- steam_raw |>
     fuente    = "Steam"
   ) |>
   filter(!is.na(nombre), !is.na(etiquetas)) |>
-  # Se deja solo un juego si aparece en varias plataformas.
+  # Se deja solo un juego por nombre.
   distinct(nombre, .keep_all = TRUE) |>
   #Se verifica que el juego tenga etiquetas que pertenezcan a alguna categoria general. 
   filter(unificar_etiquetas(etiquetas) != "") |>
