@@ -40,7 +40,7 @@ posiciones_recomendadas <- function(indice_juego, matriz_similitud, n = n_recome
   }
   head(posiciones, n)
 }
-# Devuelve, para cada recomendado, las etiquetas que comparte con el juego elegido,
+# Devuelve para cada recomendado las etiquetas que comparte con el juego elegido,
 # separadas por comas. map_chr() recorre los recomendados y en_comun marca las etiquetas
 # que tienen ambos; colnames() obtiene sus nombres, str_replace_all() cambia "_" por
 # espacios y str_c() las une.
