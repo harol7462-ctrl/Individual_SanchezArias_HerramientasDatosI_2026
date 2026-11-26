@@ -31,6 +31,6 @@ equivalencias <- c(
 # Con map_chr() se recorren los juegos, con str_detect() se buscan palabras clave que
 # coincidan con las categorías comunes y str_c() une sus nombres, separados por "|".
 # Devuelve un texto vacío si sus etiquetas no coinciden con ninguna equivalencia.
-unificar_etiquetas <- function(texto) {
+unificar.etiquetas <- function(texto) {
   map_chr(texto, \(e) str_c(names(equivalencias)[str_detect(e, equivalencias)], collapse = "|"))
 }

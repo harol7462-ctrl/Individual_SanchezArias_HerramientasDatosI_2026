@@ -14,7 +14,7 @@ set.seed(semilla)
 # categorias comunes y se pone el titulo del juego junto a la tienda. Esto ultimo permite
 # distinguir en caso de que un juego pertenezca a dos tiendas.
 juegos <- bind_rows(nintendo, steam) |>
-  mutate(etiquetas = unificar_etiquetas(etiquetas),
+  mutate(etiquetas = unificar.etiquetas(etiquetas),
          titulo    = str_c(nombre, " (", fuente, ")")) |>
   # bind_rows() deja primero los juegos de Nintendo y, en los empates, se recomienda el
   # juego que aparece antes en la tabla. Entonces se ordena al azar con sample() para que

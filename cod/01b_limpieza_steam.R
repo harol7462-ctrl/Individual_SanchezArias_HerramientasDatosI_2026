@@ -34,7 +34,7 @@ steam <- steam_raw |>
   # Se deja solo un juego por nombre.
   distinct(nombre, .keep_all = TRUE) |>
   #Se verifica que el juego tenga etiquetas que pertenezcan a alguna categoria general. 
-  filter(unificar_etiquetas(etiquetas) != "") |>
+  filter(unificar.etiquetas(etiquetas) != "") |>
   slice_sample(n = n.por.fuente) |>
   # Con left_join() se le agrega la portada a cada juego según su appid
   # (los que no tienen portada quedan en NA).

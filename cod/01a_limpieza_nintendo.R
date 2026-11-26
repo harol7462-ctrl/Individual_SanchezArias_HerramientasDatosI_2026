@@ -35,7 +35,7 @@ nintendo <- nintendo_raw |>
   # Con distinc() se deja solo un juego en caso de que este en varias plataformas.
 
   distinct(nombre, .keep_all = TRUE) |>
-  filter(unificar_etiquetas(etiquetas) != "") |>
+  filter(unificar.etiquetas(etiquetas) != "") |>
   # Con slice_sample() se escogen al azar los juegos de la muestra (siempre son 
   #los mismos por la semilla).
   slice_sample(n = n.por.fuente) |>
