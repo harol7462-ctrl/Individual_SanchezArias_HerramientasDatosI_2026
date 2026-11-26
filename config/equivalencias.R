@@ -3,7 +3,7 @@
 # Categorías comunes para las etiquetas de Nintendo y Steam. Se guardan aparte
 # puesto que las usan la limpieza de cada tienda y la unión de las fuentes.
 # ------------------------------------------------------------------------------
-# Las etiquetas se ponen en categorias más generales para poder comparar juegos de Steam con Juegos de Nintendo.
+# Las etiquetas se ponen en categorías más generales para poder comparar juegos de Steam con juegos de Nintendo.
 equivalencias <- c(
   action       = "action|beat_em_up|hack_and_slash",
   adventure    = "adventure|point_click|point_and_click|visual_novel|otome|detective|mystery|text_based|fmv|choices_matter",
