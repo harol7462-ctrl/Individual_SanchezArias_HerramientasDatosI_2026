@@ -13,7 +13,7 @@ medidas <- list(jaccard = sim.jaccard, coseno = sim.coseno)
 
 acento <- "#66C0F4"
 
-opciones_juegos <- juegos |>
+opciones.juegos <- juegos |>
   arrange(titulo) |>
   mutate(value = titulo, label = titulo, header_image = replace_na(header_image, "")) |>
   select(value, label, header_image)
@@ -119,8 +119,8 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
 
-  updateSelectizeInput(session, "juego", choices = opciones_juegos,
-                       selected = opciones_juegos$value[1], server = TRUE)
+  updateSelectizeInput(session, "juego", choices = opciones.juegos,
+                       selected = opciones.juegos$value[1], server = TRUE)
 
   recs <- reactive({
     req(input$juego)
