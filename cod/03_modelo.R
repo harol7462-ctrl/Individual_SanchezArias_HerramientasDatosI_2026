@@ -51,7 +51,7 @@ posiciones_recomendadas <- function(indice_juego, matriz_similitud, n = n_recome
 # por comas.
 etiquetas_comunes <- function(indice_juego, posiciones) {
   map_chr(posiciones, \(j) {
-    en_comun <- matriz_binaria[indice_juego, ] > 0 & matriz_binaria[j, ] > 0
+    en_comun <- matriz_binaria[indice_juego, ] & matriz_binaria[j, ]
     str_c(str_replace_all(colnames(matriz_binaria)[en_comun], "_", " "), collapse = ", ")
   })
 }
