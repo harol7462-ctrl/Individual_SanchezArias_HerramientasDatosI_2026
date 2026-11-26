@@ -15,17 +15,17 @@ etiquetas_compartidas <- matriz_binaria %*% t(matriz_binaria)
 #Vector con la cantidad de etiquetas de cada juego
 n_etiquetas <- rowSums(matriz_binaria)
 # Con matrix() se repite en cada columna el vector con la cantidad de etiquetas de cada
-# juego, por lo que etiquetas_a tiene en cada celda la cantidad del juego de la fila.
-# Con t() se transpone la matriz, cambiando filas por columnas, con lo que etiquetas_b
+# juego, por lo que etiquetas_fila tiene en cada celda la cantidad del juego de la fila.
+# Con t() se transpone la matriz, cambiando filas por columnas, con lo que etiquetas_columna
 # tiene la del juego de la columna. Dado que las operaciones son celda por celda, esto
 # permite comparar todos los pares a la vez.
-etiquetas_a <- matrix(n_etiquetas, nrow = n_juegos, ncol = n_juegos)
-etiquetas_b <- t(etiquetas_a)
+etiquetas_fila <- matrix(n_etiquetas, nrow = n_juegos, ncol = n_juegos)
+etiquetas_columna <- t(etiquetas_fila)
 
 # Se redondea a 10 decimales para que dos similitudes iguales no queden distintas
 # por errores de la computadora, si no los empates no se detectan bien.
-sim_jaccard <- round(etiquetas_compartidas / (etiquetas_a + etiquetas_b - etiquetas_compartidas), 10)
-sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_a * etiquetas_b), 10)
+sim_jaccard <- round(etiquetas_compartidas / (etiquetas_fila + etiquetas_columna - etiquetas_compartidas), 10)
+sim_coseno  <- round(etiquetas_compartidas / sqrt(etiquetas_fila * etiquetas_columna), 10)
 # En la diagonal de la matriz se encuentra la similitud de un juego consigo mismo.
 # Se pone NA para evitar que salga en las recomendaciones principales (por ser el
 # mismo juego debería tener similitud 1). 
