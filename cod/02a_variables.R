@@ -8,8 +8,8 @@ juegos <- read_rds("data/procesados/juegos.rds")
 # solo vector y con unique() se quitan las repetidas. 
 etiquetas.por.juego <- str_split(juegos$etiquetas, "\\|")
 nombres.etiquetas <- unique(unlist(etiquetas.por.juego))
-# Se crea una matriz con ceros para después rellenarla. Sus dimensiones son el numero de 
-# juegos y el etiquetas. 
+# Se crea una matriz con ceros para después rellenarla. Sus dimensiones son el número de 
+# juegos y el de etiquetas. 
 matriz.binaria <- matrix(0, nrow = nrow(juegos), ncol = length(nombres.etiquetas),
                      dimnames = list(juegos$titulo, nombres.etiquetas))
 
