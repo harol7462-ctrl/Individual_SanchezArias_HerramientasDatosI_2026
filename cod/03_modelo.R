@@ -30,7 +30,7 @@ diag(sim.jaccard) <- NA
 diag(sim.coseno)  <- NA
 
 # Devuelve las posiciones de los n juegos más similares al elegido. Se ordena su fila de
-# la matriz de mayor a menor con na.last = NA descarta completamente el propio juego, si 
+# la matriz de mayor a menor; na.last = NA descarta completamente el propio juego y, si
 # hay empate, se conserva el orden de la tabla. Si se indica una tienda, solo quedan los 
 # juegos de esa tienda. Finalmente, head() toma los primeros n.
 posiciones.recomendadas <- function(indice.juego, matriz.similitud, n = n.recomendaciones, solo.fuente = NULL) {
@@ -48,10 +48,10 @@ etiquetas.comunes <- function(indice.juego, posiciones) {
   # del recomendado que se está comparando.
   map_chr(posiciones, \(j) {
     # Compara las filas de ambos juegos en la matriz binaria.
-    # dentro de en comun se almacena true si los juegos tienen
-    # la etiqueta o false sino.
+    # Dentro de en.comun se almacena TRUE si los juegos tienen
+    # la etiqueta o FALSE si no.
     en.comun <- matriz.binaria[indice.juego, ] & matriz.binaria[j, ]
-    # Extrae los nombres de las categorías compartidas, donde en comun es TRUE, sustituye
+    # Extrae los nombres de las categorías compartidas, donde en.comun es TRUE, sustituye
     # los guiones bajos por espacios y los pone en un solo texto.
     colnames(matriz.binaria)[en.comun] |>
       str_replace_all("_", " ") |>
@@ -63,7 +63,7 @@ etiquetas.comunes <- function(indice.juego, posiciones) {
 # Devuelve una tabla con los datos de los recomendados, sus
 # similitudes y las etiquetas que comparten con el escogido.
 recomendar <- function(titulo, matriz.similitud, n = n.recomendaciones, solo.fuente = NULL){
-  # Busca en que posición está el juego elegido en la tabla juegos.
+  # Busca en qué posición está el juego elegido en la tabla juegos.
   indice.juego <- which(juegos$titulo == titulo)
   # Obtiene las posiciones de los juegos más similares con la medida y la tienda indicadas.
   posiciones <- posiciones.recomendadas(indice.juego, matriz.similitud, n, solo.fuente)
