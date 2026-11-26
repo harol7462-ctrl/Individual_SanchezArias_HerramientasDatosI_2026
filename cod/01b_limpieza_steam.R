@@ -6,15 +6,15 @@ library(tidyverse)
 source("config/parametros.R")
 source("config/equivalencias.R")
 
-steam_raw <- read_csv("data/raw/steam.csv", show_col_types = FALSE)
+steam.raw <- read_csv("data/raw/steam.csv", show_col_types = FALSE)
 
-portadas_steam <- read_csv("data/raw/steam_media_data.csv",
+portadas.steam <- read_csv("data/raw/steam_media_data.csv",
                            col_select = c(steam_appid, header_image),
                            show_col_types = FALSE) |>
   distinct(steam_appid, .keep_all = TRUE)
 
 set.seed(semilla)
-steam <- steam_raw |>
+steam <- steam.raw |>
   mutate(
     nombre    = str_squish(name),
     anio      = as.integer(str_extract(release_date, "\\d{4}")),
@@ -38,7 +38,7 @@ steam <- steam_raw |>
   slice_sample(n = n.por.fuente) |>
   # Con left_join() se le agrega la portada a cada juego según su appid
   # (los que no tienen portada quedan en NA).
-  left_join(portadas_steam, by = c("appid" = "steam_appid")) |>
+  left_join(portadas.steam, by = c("appid" = "steam_appid")) |>
   select(nombre, etiquetas, rating, anio, fuente, header_image)
 
 write_rds(steam, "data/procesados/juegos_steam.rds")
