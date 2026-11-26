@@ -38,7 +38,7 @@ diag(sim_coseno)  <- NA
 # similitud y se ordena de mayor a menor. Por ultimo se usa head() para mostrar solo las 
 # recomendaciones requeridas. 
 posiciones_recomendadas <- function(indice_juego, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL) {
-  posiciones <- order(-matriz_similitud[indice_juego, ], na.last = NA)
+  posiciones <- order(matriz_similitud[indice_juego, ], decreasing = TRUE, na.last = NA)
   if (!is.null(solo_fuente)) {
     posiciones <- posiciones[juegos$fuente[posiciones] == solo_fuente]
   }
