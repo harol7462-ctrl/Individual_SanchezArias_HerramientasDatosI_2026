@@ -8,15 +8,15 @@ source("cod/03_modelo.R")
 # Se ponen ambas medidas (matrices) en una lista para poder recorrerlas.
 medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
 
-# Se obtienen las recomendaciones de todos los juegos de la muestra con cada medida. 
-# El primer map() recorre las dos medidas y, para cada una, el segundo recorre los 
-# juegos y busca sus recomendados. Queda una lista por medida, con las posiciones 
+# Se obtienen las recomendaciones de todos los juegos de la muestra con cada medida.
+# El primer map() recorre las dos medidas y, para cada una, el segundo recorre los
+# juegos y busca sus recomendados. Queda una lista por medida, con las posiciones
 # de los recomendados de cada juego.
 listas_recomendacion <- map(medidas, \(sim) map(seq_len(n_juegos), posiciones_recomendadas, matriz_similitud = sim))
 
-# Aquí se obtiene el número de juegos empatados, osea los que compiten por el quinto lugar.
+# Aquí se obtiene el número de juegos empatados, es decir, los que compiten por el quinto lugar.
 # Primero se extrae la fila del juego en la matriz de similitud, luego se ordena descendentemente
-# con sort() # y se revisa si el quinto y el sexto tienen la misma similitud. Si es así, hay empate y
+# con sort() y se revisa si el quinto y el sexto tienen la misma similitud. Si es así, hay empate y
 # con sum() se cuentan todos los juegos que tienen esa similitud. Si no, devuelve 1, pues
 # nadie compite con el quinto (solo él mismo).
 tamano_empate <- function(indice_juego, matriz_similitud) {
@@ -28,8 +28,8 @@ tamano_empate <- function(indice_juego, matriz_similitud) {
   }
 }
 
-# Se buscan los primeros lugares que Jaccard y Coseno ordenan diferente, si existen. Se ordenan
-# todos los juegos con cada medida, con which() se encuentra los lugares en que no coinciden y
+# Se busca el primer lugar en que Jaccard y coseno ordenan diferente, si existe. Se ordenan
+# todos los juegos con cada medida, con which() se encuentran los lugares en que no coinciden y
 # con [1] se toma el primero. Devuelve NA si el orden es igual.
 primera_diferencia <- function(indice_juego) {
   orden_jaccard <- posiciones_recomendadas(indice_juego, sim_jaccard, n = n_juegos)
@@ -66,8 +66,8 @@ tabla_empates <- metricas_por_juego |>
     pct_jaccard_menor = mean(tamano_jaccard < tamano_coseno)
   )
 
-# Se resume cuánto coinciden las recomendaciones de ambas medidas en cada tienda con mismo 
-# primer lugar o listas idénticas. 
+# Se resume cuánto coinciden las recomendaciones de ambas medidas en cada tienda: el promedio
+# de juegos en común, las listas idénticas y el mismo primer lugar.
 tabla_coincidencia <- metricas_por_juego |>
   group_by(fuente) |>
   summarise(
