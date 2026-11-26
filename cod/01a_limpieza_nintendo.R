@@ -7,7 +7,7 @@ source("config/parametros.R")
 source("config/equivalencias.R")
 
 nintendo.raw <- read_csv("data/raw/nintendo.csv", show_col_types = FALSE)
-#Se establece una semillas para después seleccionar la muestra.
+#Se establece una semilla para después seleccionar la muestra.
 set.seed(semilla)
 nintendo <- nintendo.raw |>
   mutate(
@@ -21,9 +21,9 @@ nintendo <- nintendo.raw |>
       str_to_lower() |>
       str_replace_all(",\\s*", "|") |>
       str_replace_all("[^a-z0-9|]+", "_"),
-    #Para Nintendo, las calificaciones no vienen en una sola, por lo que se promedian la de critica (esta se 
-    #pasa a escala de 0 a 10) y la de usuario.En caso de que falte una, se usa solo la otra. El proyecto no compara 
-    #respecto a la calificación, por lo que no afecta al resultado que las calificaciones de Nintenod se calculen diferentes.
+    #Para Nintendo, las calificaciones no vienen en una sola, por lo que se promedian la de crítica (esta se 
+    #pasa a escala de 0 a 10) y la de usuario. En caso de que falte una, se usa solo la otra. El proyecto no compara 
+    #respecto a la calificación, por lo que no afecta al resultado que las calificaciones de Nintendo se calculen diferentes.
     rating    = case_when(
       is.na(meta_score) ~ user_score,
       is.na(user_score) ~ meta_score / 10,
@@ -32,7 +32,7 @@ nintendo <- nintendo.raw |>
     fuente    = "Nintendo"
   ) |>
   filter(!is.na(nombre), etiquetas != "") |>
-  # Con distinc() se deja solo un juego en caso de que este en varias plataformas.
+  # Con distinct() se deja solo un juego en caso de que esté en varias plataformas.
 
   distinct(nombre, .keep_all = TRUE) |>
   filter(unificar.etiquetas(etiquetas) != "") |>
