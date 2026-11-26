@@ -52,7 +52,9 @@ posiciones_recomendadas <- function(indice_juego, matriz_similitud, n = n_recome
 etiquetas_comunes <- function(indice_juego, posiciones) {
   map_chr(posiciones, \(j) {
     en_comun <- matriz_binaria[indice_juego, ] & matriz_binaria[j, ]
-    str_c(str_replace_all(colnames(matriz_binaria)[en_comun], "_", " "), collapse = ", ")
+    colnames(matriz_binaria)[en_comun] |>
+      str_replace_all("_", " ") |>
+      str_c(collapse = ", ")
   })
 }
 # Esta función recomienda juegos a partir de un título. which() encuentra la posición
