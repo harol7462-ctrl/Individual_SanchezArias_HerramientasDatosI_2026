@@ -33,7 +33,7 @@ diag(sim_coseno)  <- NA
 # la matriz de mayor a menor; na.last = NA descarta el propio juego y, si hay empate, se
 # conserva el orden de la tabla. Si se indica una tienda, solo quedan los juegos de esa
 # tienda. Finalmente, head() toma los primeros n.
-posiciones_recomendadas <- function(indice_juego, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL) {
+posiciones_recomendadas <- function(indice_juego, matriz_similitud, n = n.recomendaciones, solo_fuente = NULL) {
   posiciones <- order(matriz_similitud[indice_juego, ], decreasing = TRUE, na.last = NA)
   if (!is.null(solo_fuente)) {
     posiciones <- posiciones[juegos$fuente[posiciones] == solo_fuente]
@@ -55,7 +55,7 @@ etiquetas_comunes <- function(indice_juego, posiciones) {
 # Devuelve la tabla de recomendados para un título. which() encuentra la fila del juego en
 # la tabla juegos, posiciones_recomendadas() obtiene los recomendados y mutate() agrega la
 # similitud y las etiquetas en común.
-recomendar <- function(titulo, matriz_similitud, n = n_recomendaciones, solo_fuente = NULL){
+recomendar <- function(titulo, matriz_similitud, n = n.recomendaciones, solo_fuente = NULL){
   indice_juego <- which(juegos$titulo == titulo)
   posiciones <- posiciones_recomendadas(indice_juego, matriz_similitud, n, solo_fuente)
   juegos[posiciones, ] |>

@@ -21,8 +21,8 @@ listas_recomendacion <- map(medidas, \(sim) map(seq_len(n_juegos), posiciones_re
 # nadie compite con el quinto (solo él mismo).
 tamano_empate <- function(indice_juego, matriz_similitud) {
   similitudes_ordenadas <- sort(matriz_similitud[indice_juego, ], decreasing = TRUE)
-  if (similitudes_ordenadas[n_recomendaciones] == similitudes_ordenadas[n_recomendaciones + 1]) {
-    sum(similitudes_ordenadas == similitudes_ordenadas[n_recomendaciones])
+  if (similitudes_ordenadas[n.recomendaciones] == similitudes_ordenadas[n.recomendaciones + 1]) {
+    sum(similitudes_ordenadas == similitudes_ordenadas[n.recomendaciones])
   } else {
     1L
   }
@@ -72,7 +72,7 @@ tabla_coincidencia <- metricas_por_juego |>
   group_by(fuente) |>
   summarise(
     promedio          = mean(juegos_en_comun),
-    pct_identicas     = mean(juegos_en_comun == n_recomendaciones),
+    pct_identicas     = mean(juegos_en_comun == n.recomendaciones),
     pct_mismo_primero = mean(mismo_primero)
   )
 
@@ -91,7 +91,7 @@ tabla_orden <- metricas_por_juego |>
 # y por último se calcula la proporción de cada tienda.
 origen <- map(listas_recomendacion, \(lista) {
   tibble(
-    fuente_elegido     = rep(juegos$fuente, each = n_recomendaciones),
+    fuente_elegido     = rep(juegos$fuente, each = n.recomendaciones),
     fuente_recomendado = juegos$fuente[unlist(lista)]
   )
 }) |>

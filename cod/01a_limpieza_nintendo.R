@@ -38,7 +38,7 @@ nintendo <- nintendo_raw |>
   filter(unificar_etiquetas(etiquetas) != "") |>
   # Con slice_sample() se escogen al azar los juegos de la muestra (siempre son 
   #los mismos por la semilla).
-  slice_sample(n = n_por_fuente) |>
+  slice_sample(n = n.por.fuente) |>
   select(nombre, etiquetas, rating, anio, fuente)
 #Se guardan los resultados. 
 write_rds(nintendo, "data/procesados/juegos_nintendo.rds")
