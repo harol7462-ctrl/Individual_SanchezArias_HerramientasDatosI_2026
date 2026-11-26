@@ -6,10 +6,10 @@ library(tidyverse)
 source("config/parametros.R")
 source("config/equivalencias.R")
 
-nintendo_raw <- read_csv("data/raw/nintendo.csv", show_col_types = FALSE)
+nintendo.raw <- read_csv("data/raw/nintendo.csv", show_col_types = FALSE)
 #Se establece una semillas para después seleccionar la muestra.
 set.seed(semilla)
-nintendo <- nintendo_raw |>
+nintendo <- nintendo.raw |>
   mutate(
     nombre    = str_squish(title),
     anio      = as.integer(str_extract(date, "\\d{4}")),
