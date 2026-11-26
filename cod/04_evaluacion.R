@@ -6,21 +6,21 @@ library(tidyverse)
 source("cod/03_modelo.R")
 
 # Se ponen ambas medidas (matrices) en una lista para poder recorrerlas.
-medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
+medidas <- list(jaccard = sim.jaccard, coseno = sim.coseno)
 
 # Se obtienen las recomendaciones de todos los juegos de la muestra con cada medida.
 # El primer map() recorre las dos medidas y, para cada una, el segundo recorre los
 # juegos y busca sus recomendados. Queda una lista por medida, con las posiciones
 # de los recomendados de cada juego.
-listas_recomendacion <- map(medidas, \(sim) map(seq_len(n_juegos), posiciones_recomendadas, matriz_similitud = sim))
+listas_recomendacion <- map(medidas, \(sim) map(seq_len(n.juegos), posiciones.recomendadas, matriz.similitud = sim))
 
 # Aquí se obtiene el número de juegos empatados, es decir, los que compiten por el quinto lugar.
 # Primero se extrae la fila del juego en la matriz de similitud, luego se ordena descendentemente
 # con sort() y se revisa si el quinto y el sexto tienen la misma similitud. Si es así, hay empate y
 # con sum() se cuentan todos los juegos que tienen esa similitud. Si no, devuelve 1, pues
 # nadie compite con el quinto (solo él mismo).
-tamano_empate <- function(indice_juego, matriz_similitud) {
-  similitudes_ordenadas <- sort(matriz_similitud[indice_juego, ], decreasing = TRUE)
+tamano_empate <- function(indice.juego, matriz.similitud) {
+  similitudes_ordenadas <- sort(matriz.similitud[indice.juego, ], decreasing = TRUE)
   if (similitudes_ordenadas[n.recomendaciones] == similitudes_ordenadas[n.recomendaciones + 1]) {
     sum(similitudes_ordenadas == similitudes_ordenadas[n.recomendaciones])
   } else {
@@ -31,9 +31,9 @@ tamano_empate <- function(indice_juego, matriz_similitud) {
 # Se busca el primer lugar en que Jaccard y coseno ordenan diferente, si existe. Se ordenan
 # todos los juegos con cada medida, con which() se encuentran los lugares en que no coinciden y
 # con [1] se toma el primero. Devuelve NA si el orden es igual.
-primera_diferencia <- function(indice_juego) {
-  orden_jaccard <- posiciones_recomendadas(indice_juego, sim_jaccard, n = n_juegos)
-  orden_coseno  <- posiciones_recomendadas(indice_juego, sim_coseno, n = n_juegos)
+primera_diferencia <- function(indice.juego) {
+  orden_jaccard <- posiciones.recomendadas(indice.juego, sim.jaccard, n = n.juegos)
+  orden_coseno  <- posiciones.recomendadas(indice.juego, sim.coseno, n = n.juegos)
   which(orden_jaccard != orden_coseno)[1]
 }
 
@@ -42,15 +42,15 @@ primera_diferencia <- function(indice_juego) {
 # las listas de Jaccard y coseno para poder compararlas.
 metricas_por_juego <- tibble(
   fuente         = juegos$fuente,
-  tamano_jaccard = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_jaccard),
-  tamano_coseno  = map_int(seq_len(n_juegos), tamano_empate, matriz_similitud = sim_coseno),
+  tamano_jaccard = map_int(seq_len(n.juegos), tamano_empate, matriz.similitud = sim.jaccard),
+  tamano_coseno  = map_int(seq_len(n.juegos), tamano_empate, matriz.similitud = sim.coseno),
   # Con %in% se revisa cuáles recomendados de Jaccard están en los de coseno y sum() los cuenta.
   juegos_en_comun = map2_int(listas_recomendacion$jaccard, listas_recomendacion$coseno,
                              \(lista_jaccard, lista_coseno) sum(lista_jaccard %in% lista_coseno)),
   # Se revisa si el primer recomendado es el mismo con ambas medidas.
   mismo_primero  = map2_lgl(listas_recomendacion$jaccard, listas_recomendacion$coseno,
                             \(lista_jaccard, lista_coseno) lista_jaccard[1] == lista_coseno[1]),
-  primera_dif    = map_int(seq_len(n_juegos), primera_diferencia)
+  primera_dif    = map_int(seq_len(n.juegos), primera_diferencia)
 )
 
 # Se resumen los empates de cada tienda. Como TRUE vale 1 y FALSE vale 0, mean() da la
@@ -107,7 +107,7 @@ origen <- map(listas_recomendacion, \(lista) {
 veces_recomendado <- map(listas_recomendacion, \(lista) {
   tibble(
     fuente = juegos$fuente,
-    veces  = tabulate(unlist(lista), nbins = n_juegos)
+    veces  = tabulate(unlist(lista), nbins = n.juegos)
   )
 }) |>
   list_rbind(names_to = "medida")

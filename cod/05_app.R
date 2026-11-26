@@ -9,7 +9,7 @@ if (basename(getwd()) == "cod") setwd("..")
 
 source("cod/03_modelo.R")
 
-medidas <- list(jaccard = sim_jaccard, coseno = sim_coseno)
+medidas <- list(jaccard = sim.jaccard, coseno = sim.coseno)
 
 acento <- "#66C0F4"
 
@@ -126,9 +126,9 @@ server <- function(input, output, session) {
     req(input$juego)
     recomendar(
       input$juego,
-      matriz_similitud = medidas[[input$medida]],
+      matriz.similitud = medidas[[input$medida]],
       n           = input$n,
-      solo_fuente = if (input$fuente_rec == "todas") NULL else input$fuente_rec
+      solo.fuente = if (input$fuente_rec == "todas") NULL else input$fuente_rec
     )
   })
 
