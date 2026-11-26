@@ -11,7 +11,7 @@ steam    <- read_rds("data/procesados/juegos_steam.rds")
 # Se establece la semilla
 set.seed(semilla) 
 # Se ponen los juegos de ambas tiendas en una sola tabla, se cambian las etiquetas por 
-# categorias comunes y se pone el titulo del juego junto a la tienda. Esto ultimo permite
+# categorías comunes y se pone el título del juego junto a la tienda. Esto último permite
 # distinguir en caso de que un juego pertenezca a dos tiendas.
 juegos <- bind_rows(nintendo, steam) |>
   mutate(etiquetas = unificar.etiquetas(etiquetas),
