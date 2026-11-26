@@ -135,7 +135,8 @@ resultados <- list(
   concentracion = concentracion,
   coincidencia  = tabla.coincidencia,
   orden         = tabla.orden,
-  origen        = origen
+  origen        = origen,
+  por.juego     = metricas.por.juego
 )
 
 # Se guardan los resultados.
