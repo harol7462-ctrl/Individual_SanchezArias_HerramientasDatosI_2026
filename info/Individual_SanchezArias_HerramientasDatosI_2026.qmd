@@ -92,9 +92,8 @@ tabla.1 <- resultados$empates |>
             distinto       = formato(pct.distinto, pct = TRUE)) |>
   negrita.total()
 kable(tabla.1, align = "lccccc",
-      col.names = c("Fuente", "Juegos con empate (Jaccard)", "Juegos con empate (coseno)",
-                    "Empate promedio (Jaccard)", "Empate promedio (coseno)",
-                    "Empate distinto entre medidas"))
+      col.names = c("Fuente", "Con empate (Jaccard)", "Con empate (coseno)",
+                    "Promedio (Jaccard)", "Promedio (coseno)", "Empate distinto"))
 ```
 
 *Nota.* Elaboración propia con datos de Nintendo y Steam.
