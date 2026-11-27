@@ -50,7 +50,8 @@ tabla.empates <- metricas.por.juego |>
   group_by(fuente) |>
   summarise(
     juegos            = n(),
-    pct.empate        = mean(tamano.jaccard > 1),
+    pct.empate.jaccard = mean(tamano.jaccard > 1),
+    pct.empate.coseno  = mean(tamano.coseno > 1),
     promedio.jaccard  = mean(tamano.jaccard),
     promedio.coseno   = mean(tamano.coseno),
     pct.coseno.menor  = mean(tamano.coseno < tamano.jaccard),
