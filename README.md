@@ -21,7 +21,7 @@ Incluye una aplicación en shiny para consultar las recomendaciones.
 | `config/` | Parámetros y equivalencias de las etiquetas |
 | `data/raw/` | Bases originales y caché de portadas de Nintendo |
 | `data/procesados/` | Tablas y matrices que generan los scripts |
-| `info/` | Figura del informe |
+| `info/` | Informe (`.qmd` y `.pdf`) y su figura |
 | `Proyecto final.Rproj` | Proyecto de RStudio |
 
 ## Datos
@@ -64,6 +64,9 @@ Se abre `Proyecto final.Rproj` en RStudio y se corren los scripts en este orden:
 
 Los scripts `04` y `05` cargan `03_modelo.R`, así que no hace falta correrlo aparte. 
 La aplicación se abre con el botón **Run App** en `05_app.R`.
+
+El informe se genera con el botón **Render** en `info/Individual_SanchezArias_HerramientasDatosI_2026.qmd`, 
+después de correr `04_evaluacion.R` y `06_figuras.R`, pues lee sus resultados y la figura.
 
 ### Portadas de RAWG (opcional)
 
