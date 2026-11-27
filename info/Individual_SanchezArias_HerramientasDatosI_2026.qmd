@@ -24,7 +24,6 @@ library(tidyverse)
 library(knitr)
 
 resultados <- read_rds("../data/procesados/resultados.rds")
-por.juego  <- resultados$por.juego
 
 # Da formato a los números con coma decimal; con pct = TRUE los pasa a porcentaje.
 formato <- function(x, decimales = 1, pct = FALSE) {
@@ -32,8 +31,14 @@ formato <- function(x, decimales = 1, pct = FALSE) {
   texto <- formatC(x, format = "f", digits = decimales, decimal.mark = ",")
   if (pct) str_c(texto, " %") else texto
 }
-# Pone en negrita los valores de la fila del total.
+# Pone en negrita un texto.
 negrita <- function(x) str_c("**", x, "**")
+# Pone en negrita la fila del total de una tabla. Primero se guarda cuál es esa fila,
+# porque across() también cambia la columna fuente.
+negrita.total <- function(tabla) {
+  es.total <- tabla$fuente == "Total"
+  mutate(tabla, across(everything(), \(x) if_else(es.total, negrita(x), x)))
+}
 ```
 
 \begin{center}
@@ -77,27 +82,24 @@ La limitación más resaltable del proyecto es que los resultados están condici
 *Tamaño de los empates en la quinta recomendación, según la medida y la fuente*
 
 ```{r}
-# Se resumen los empates por tienda y en total. El empate distinto es la proporción de
-# juegos cuyo empate tiene otro tamaño con cada medida.
-resumen.empates <- function(datos) {
-  summarise(datos,
-            con.empate = formato(mean(tamano.jaccard > 1), pct = TRUE),
-            jaccard    = formato(mean(tamano.jaccard), 2),
-            coseno     = formato(mean(tamano.coseno), 2),
-            distinto   = formato(mean(tamano.jaccard != tamano.coseno), pct = TRUE))
-}
-tabla.1 <- bind_rows(
-  por.juego |> group_by(fuente) |> resumen.empates(),
-  por.juego |> resumen.empates() |> mutate(across(everything(), negrita), fuente = "**Total**")
-)
-kable(tabla.1, align = "lcccc",
-      col.names = c("Fuente", "Juegos con empate", "Empate promedio (Jaccard)",
-                    "Empate promedio (coseno)", "Empate distinto entre medidas"))
+# Se da formato a la tabla de empates que calcula 04_evaluacion.R.
+tabla.1 <- resultados$empates |>
+  transmute(fuente,
+            empate.jaccard = formato(pct.empate.jaccard, pct = TRUE),
+            empate.coseno  = formato(pct.empate.coseno, pct = TRUE),
+            jaccard        = formato(promedio.jaccard, 2),
+            coseno         = formato(promedio.coseno, 2),
+            distinto       = formato(pct.distinto, pct = TRUE)) |>
+  negrita.total()
+kable(tabla.1, align = "lccccc",
+      col.names = c("Fuente", "Juegos con empate (Jaccard)", "Juegos con empate (coseno)",
+                    "Empate promedio (Jaccard)", "Empate promedio (coseno)",
+                    "Empate distinto entre medidas"))
 ```
 
 *Nota.* Elaboración propia con datos de Nintendo y Steam.
 
-El quinto recomendado empata con el sexto en el 90 % de los juegos y, en promedio, 13 juegos compiten por el último lugar (Tabla 1). Por ejemplo, Kirby's Blowout Blast tiene similitud 1 con otros 18 juegos, pero solo 5 entran en la lista. En la mayoría de los juegos compiten entre 6 y 20 por el quinto lugar, y Nintendo tiene los empates más grandes (Figura 1). En contraste, Jaccard y coseno solo producen empates de distinto tamaño en el 3 % de los juegos.
+El quinto recomendado empata con el sexto en el 90 % de los juegos con Jaccard y en el 89,5 % con coseno y, en promedio, 13 juegos compiten por el último lugar (Tabla 1). Por ejemplo, Kirby's Blowout Blast tiene similitud 1 con otros 18 juegos, pero solo 5 entran en la lista. En la mayoría de los juegos compiten entre 6 y 20 por el quinto lugar, y Nintendo tiene los empates más grandes (Figura 1). En contraste, Jaccard y coseno solo producen empates de distinto tamaño en el 3 % de los juegos.
 
 **Figura 1**
 
@@ -115,17 +117,13 @@ include_graphics("figura_1.png")
 *Coincidencia entre las listas de Jaccard y coseno, según la fuente*
 
 ```{r}
-# Se resume cuánto coinciden las listas de ambas medidas, por tienda y en total.
-resumen.coincidencia <- function(datos) {
-  summarise(datos,
-            en.comun  = formato(mean(juegos.en.comun), 2),
-            identicas = formato(mean(juegos.en.comun == 5), pct = TRUE),
-            primero   = formato(mean(mismo.primero), 0, pct = TRUE))
-}
-tabla.2 <- bind_rows(
-  por.juego |> group_by(fuente) |> resumen.coincidencia(),
-  por.juego |> resumen.coincidencia() |> mutate(across(everything(), negrita), fuente = "**Total**")
-)
+# Se da formato a la tabla de coincidencia que calcula 04_evaluacion.R.
+tabla.2 <- resultados$coincidencia |>
+  transmute(fuente,
+            en.comun  = formato(promedio, 2),
+            identicas = formato(pct.identicas, pct = TRUE),
+            primero   = formato(pct.mismo.primero, 0, pct = TRUE)) |>
+  negrita.total()
 kable(tabla.2, align = "lccc",
       col.names = c("Fuente", "Recomendaciones en común (de 5)", "Listas idénticas",
                     "Misma primera recomendación"))
