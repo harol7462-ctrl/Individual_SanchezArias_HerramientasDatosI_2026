@@ -213,7 +213,7 @@ Leydesdorff, L. (2008). On the normalization and visualization of author co-cita
 
 Lops, P., de Gemmis, M., & Semeraro, G. (2011). Content-based recommender systems: State of the art and trends. En F. Ricci, L. Rokach, B. Shapira, & P. B. Kantor (Eds.), *Recommender systems handbook* (pp. 73–105). Springer. <https://doi.org/10.1007/978-0-387-85820-3_3>
 
-Mendoza Olguín, G., Laureano De Jesús, Y., & Pérez de Celis Herrero, M. C. (2019). Métricas de similaridad y evaluación para sistemas de recomendación de filtrado colaborativo. *Revista de Investigación en Tecnologías de la Información, 7*(14), 224–240.
+Mendoza Olguín, G., Laureano De Jesús, Y., & Pérez de Celis Herrero, M. C. (2019). Métricas de similaridad y evaluación para sistemas de recomendación de filtrado colaborativo. *Revista de Investigación en Tecnologías de la Información, 7*(14), 224–240. <https://doi.org/10.36825/RITI.07.14.019>
 
 Ooms, J. (2014). *The jsonlite package: A practical and consistent mapping between JSON data and R objects* (arXiv:1403.2805). arXiv. <https://arxiv.org/abs/1403.2805>
 
