@@ -23,15 +23,15 @@ figura.1 <- ggplot(empates.por.rango, aes(x = rango, y = n, fill = fuente)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.22))) +
   labs(x = "Juegos que compiten por el quinto lugar", y = "Juegos") +
   theme_minimal(base_size = 12, base_family = "serif") +
-  theme(panel.grid.major.x = element_blank(),
-        panel.grid.minor   = element_blank(),
-        legend.position    = "inside",
+  theme(panel.grid.major.x     = element_blank(),
+        panel.grid.minor       = element_blank(),
+        legend.position        = "inside",
         legend.position.inside = c(0.99, 1),
         legend.justification   = c(1, 1),
-        legend.key.size    = unit(0.35, "cm"),
-        axis.text          = element_text(colour = "black", size = 12),
-        axis.title         = element_text(size = 12),
-        legend.text        = element_text(size = 12))
+        legend.key.size        = unit(0.35, "cm"),
+        axis.text              = element_text(colour = "black", size = 12),
+        axis.title             = element_text(size = 12),
+        legend.text            = element_text(size = 12))
 
 # Se guarda la figura con el tamaño que ocupa en el informe.
 ggsave("info/figura_1.png", figura.1, width = 6.3, height = 1.75, dpi = 300, bg = "white")
