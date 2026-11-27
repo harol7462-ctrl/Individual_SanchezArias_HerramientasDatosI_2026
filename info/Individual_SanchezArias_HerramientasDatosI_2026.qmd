@@ -233,6 +233,12 @@ Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., G
 ```
 :::
 
-# Anexo. Vocabulario común de 24 categorías
+# Anexos
+
+**Vocabulario común de 24 categorías**
 
 Acción, aventura, juego de rol (RPG), estrategia, simulación, deportes, carreras, rompecabezas, plataformas, disparos, lucha, ritmo/música, terror, supervivencia, mundo abierto, multijugador, fantasía, ciencia ficción, familiar, arcade, roguelike, sigilo, histórico y educativo.
+
+**Repositorio del proyecto**
+
+<https://github.com/harol7462-ctrl/Individual_SanchezArias_HerramientasDatosI_2026>
