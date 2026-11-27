@@ -54,8 +54,7 @@ tabla.empates <- metricas.por.juego |>
     pct.empate.coseno  = mean(tamano.coseno > 1),
     promedio.jaccard  = mean(tamano.jaccard),
     promedio.coseno   = mean(tamano.coseno),
-    pct.coseno.menor  = mean(tamano.coseno < tamano.jaccard),
-    pct.jaccard.menor = mean(tamano.jaccard < tamano.coseno)
+    pct.distinto      = mean(tamano.jaccard != tamano.coseno)
   )
 
 # Se resume cuánto coinciden las recomendaciones de ambas medidas en cada tienda: el promedio
