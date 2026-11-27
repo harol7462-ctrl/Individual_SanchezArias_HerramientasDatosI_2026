@@ -12,7 +12,9 @@ medidas <- list(jaccard = sim.jaccard, coseno = sim.coseno)
 # El primer map() recorre las dos medidas y, para cada una, el segundo recorre los
 # juegos y busca sus recomendados. Queda una lista por medida, con las posiciones
 # de los recomendados de cada juego.
-listas.recomendacion <- map(medidas, \(sim) map(seq_len(n.juegos), posiciones.recomendadas, matriz.similitud = sim))
+listas.recomendacion <- map(medidas, \(sim) {
+  map(seq_len(n.juegos), posiciones.recomendadas, matriz.similitud = sim)
+})
 
 # Aquí se obtiene el número de juegos empatados, es decir, los que compiten por el quinto lugar.
 # Primero se extrae la fila del juego en la matriz de similitud, luego se ordena descendentemente
@@ -32,16 +34,16 @@ tamano.empate <- function(indice.juego, matriz.similitud) {
 # para obtener el tamaño de sus empates. Con map2_int() y map2_lgl() se recorren a la vez
 # las listas de Jaccard y coseno para poder compararlas.
 metricas.por.juego <- tibble(
-  fuente         = juegos$fuente,
-  tamano.jaccard = map_int(seq_len(n.juegos), tamano.empate, matriz.similitud = sim.jaccard),
-  tamano.coseno  = map_int(seq_len(n.juegos), tamano.empate, matriz.similitud = sim.coseno),
+  fuente          = juegos$fuente,
+  tamano.jaccard  = map_int(seq_len(n.juegos), tamano.empate, matriz.similitud = sim.jaccard),
+  tamano.coseno   = map_int(seq_len(n.juegos), tamano.empate, matriz.similitud = sim.coseno),
   # Con %in% se revisa cuáles recomendados de Jaccard están en los de coseno, sin importar
   # la posición y sum() los cuenta.
   juegos.en.comun = map2_int(listas.recomendacion$jaccard, listas.recomendacion$coseno,
                              \(lista.jaccard, lista.coseno) sum(lista.jaccard %in% lista.coseno)),
   # Se revisa si el primer recomendado es el mismo con ambas medidas.
-  mismo.primero  = map2_lgl(listas.recomendacion$jaccard, listas.recomendacion$coseno,
-                            \(lista.jaccard, lista.coseno) lista.jaccard[1] == lista.coseno[1])
+  mismo.primero   = map2_lgl(listas.recomendacion$jaccard, listas.recomendacion$coseno,
+                             \(lista.jaccard, lista.coseno) lista.jaccard[1] == lista.coseno[1])
 )
 
 # Se resumen los empates de cada tienda y del total. Con bind_rows() se repiten todos los
@@ -50,12 +52,12 @@ metricas.por.juego <- tibble(
 tabla.empates <- bind_rows(metricas.por.juego, mutate(metricas.por.juego, fuente = "Total")) |>
   group_by(fuente) |>
   summarise(
-    juegos            = n(),
+    juegos             = n(),
     pct.empate.jaccard = mean(tamano.jaccard > 1),
     pct.empate.coseno  = mean(tamano.coseno > 1),
-    promedio.jaccard  = mean(tamano.jaccard),
-    promedio.coseno   = mean(tamano.coseno),
-    pct.distinto      = mean(tamano.jaccard != tamano.coseno)
+    promedio.jaccard   = mean(tamano.jaccard),
+    promedio.coseno    = mean(tamano.coseno),
+    pct.distinto       = mean(tamano.jaccard != tamano.coseno)
   )
 
 # Se resume cuánto coinciden las recomendaciones de ambas medidas en cada tienda y en total:
@@ -69,8 +71,8 @@ tabla.coincidencia <- bind_rows(metricas.por.juego, mutate(metricas.por.juego, f
   )
 
 # Se determina de qué tienda provienen las recomendaciones. Map recorre las dos medidas
-# , con rep() se repite la tienda del juego elegido para que quede junto a la de cada 
-# recomendado y con unlist() se pasan los recomendados a un solo vector. Con list_rbind() 
+# , con rep() se repite la tienda del juego elegido para que quede junto a la de cada
+# recomendado y con unlist() se pasan los recomendados a un solo vector. Con list_rbind()
 # se unen las tablas de ambas medidas y por último se calcula la proporción de cada tienda.
 origen <- map(listas.recomendacion, \(lista) {
   tibble(
@@ -97,8 +99,8 @@ veces.recomendado <- map(listas.recomendacion, \(lista) {
 }) |>
   list_rbind(names_to = "medida")
 
-# Se calcula la proporción de juegos que se recomiendan al menos una vez. Esto se consigue 
-# aplicando mean a los juegos que salen al menos una vez. 
+# Se calcula la proporción de juegos que se recomiendan al menos una vez. Esto se consigue
+# aplicando mean a los juegos que salen al menos una vez.
 cobertura <- veces.recomendado |>
   group_by(medida, fuente) |>
   summarise(cobertura = mean(veces > 0), .groups = "drop")
