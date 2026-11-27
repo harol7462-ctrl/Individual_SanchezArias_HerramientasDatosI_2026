@@ -24,16 +24,16 @@ steam <- steam.raw |>
       str_to_lower() |>
       str_replace_all("[^a-z0-9;]+", "_") |>
       str_replace_all(";", "|"),
-    # La calificación se calcula como la proporción de reseñas positivas multiplicada por 10 
+    # La calificación se calcula como la proporción de reseñas positivas multiplicada por 10
     # para que esté en una escala de 0 a 10. Como solo es un dato para mostrar en la app, no
-    # importa que se calcule diferente a Nintendo. 
+    # importa que se calcule diferente a Nintendo.
     rating    = 10 * positive_ratings / (positive_ratings + negative_ratings),
     fuente    = "Steam"
   ) |>
   filter(!is.na(nombre), !is.na(etiquetas)) |>
   # Se deja solo un juego por nombre.
   distinct(nombre, .keep_all = TRUE) |>
-  #Se verifica que el juego tenga etiquetas que pertenezcan a alguna categoría general. 
+  #Se verifica que el juego tenga etiquetas que pertenezcan a alguna categoría general.
   filter(unificar.etiquetas(etiquetas) != "") |>
   slice_sample(n = n.por.fuente) |>
   # Con left_join() se le agrega la portada a cada juego según su appid
