@@ -44,7 +44,8 @@ metricas.por.juego <- tibble(
   fuente         = juegos$fuente,
   tamano.jaccard = map_int(seq_len(n.juegos), tamano.empate, matriz.similitud = sim.jaccard),
   tamano.coseno  = map_int(seq_len(n.juegos), tamano.empate, matriz.similitud = sim.coseno),
-  # Con %in% se revisa cuáles recomendados de Jaccard están en los de coseno y sum() los cuenta.
+  # Con %in% se revisa cuáles recomendados de Jaccard están en los de coseno, sin importar
+  # la posición y sum() los cuenta.
   juegos.en.comun = map2_int(listas.recomendacion$jaccard, listas.recomendacion$coseno,
                              \(lista.jaccard, lista.coseno) sum(lista.jaccard %in% lista.coseno)),
   # Se revisa si el primer recomendado es el mismo con ambas medidas.
@@ -85,10 +86,10 @@ tabla.orden <- metricas.por.juego |>
     primer.lugar     = min(primera.dif, na.rm = TRUE)
   )
 
-# Se determina de qué tienda provienen las recomendaciones. Con rep() se repite la tienda
-# del juego elegido para que quede junto a la de cada recomendado y con unlist() se pasan
-# los recomendados a un solo vector. Con list_rbind() se unen las tablas de ambas medidas
-# y por último se calcula la proporción de cada tienda.
+# Se determina de qué tienda provienen las recomendaciones. Map recorre las dos medidas
+# , con rep() se repite la tienda del juego elegido para que quede junto a la de cada 
+# recomendado y con unlist() se pasan los recomendados a un solo vector. Con list_rbind() 
+# se unen las tablas de ambas medidas y por último se calcula la proporción de cada tienda.
 origen <- map(listas.recomendacion, \(lista) {
   tibble(
     fuente.elegido     = rep(juegos$fuente, each = n.recomendaciones),
@@ -103,7 +104,9 @@ origen <- map(listas.recomendacion, \(lista) {
 
 # Se cuenta cuántas veces se recomienda cada juego, lo cual se usa para la cobertura y la
 # concentración. tabulate() cuenta las veces que aparece cada juego en las listas y pone 0
-# a los que nunca se recomiendan.
+# a los que nunca se recomiendan.El unlist pone las 5 recomendaciones de cada juego en un
+# vector, lo que lo deja con 1000 posiciones. List_rbind pone una tabla (lista de recomendacion)
+# y pone el nombre de la medida.
 veces.recomendado <- map(listas.recomendacion, \(lista) {
   tibble(
     fuente = juegos$fuente,
@@ -112,13 +115,15 @@ veces.recomendado <- map(listas.recomendacion, \(lista) {
 }) |>
   list_rbind(names_to = "medida")
 
-# Se calcula la proporción de juegos que se recomiendan al menos una vez.
+# Se calcula la proporción de juegos que se recomiendan al menos una vez. Esto se consigue 
+# aplicando mean a los juegos que salen al menos una vez. 
 cobertura <- veces.recomendado |>
   group_by(medida, fuente) |>
   summarise(cobertura = mean(veces > 0), .groups = "drop")
 
 # Se calcula qué parte de las recomendaciones se lleva el 10 % de los juegos más recomendados.
-# Primero se ordenan de mayor a menor con arrange(), head() toma el 10 % y se divide
+# Primero se ordenan de mayor a menor, respecto a la cantidad de veces que salen, con arrange()
+# yhead() toma el 10 % y se divide
 # entre el total de recomendaciones.
 concentracion <- veces.recomendado |>
   arrange(medida, fuente, desc(veces)) |>
