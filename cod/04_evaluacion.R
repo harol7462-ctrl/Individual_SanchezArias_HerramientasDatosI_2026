@@ -28,15 +28,6 @@ tamano.empate <- function(indice.juego, matriz.similitud) {
   }
 }
 
-# Se busca el primer lugar en que Jaccard y coseno ordenan diferente, si existe. Se ordenan
-# todos los juegos con cada medida, con which() se encuentran los lugares en que no coinciden y
-# con [1] se toma el primero. Devuelve NA si el orden es igual.
-primera.diferencia <- function(indice.juego) {
-  orden.jaccard <- posiciones.recomendadas(indice.juego, sim.jaccard, n = n.juegos)
-  orden.coseno  <- posiciones.recomendadas(indice.juego, sim.coseno, n = n.juegos)
-  which(orden.jaccard != orden.coseno)[1]
-}
-
 # Se hace una tabla con las métricas de cada juego. Con map_int() se recorren los juegos
 # para obtener el tamaño de sus empates. Con map2_int() y map2_lgl() se recorren a la vez
 # las listas de Jaccard y coseno para poder compararlas.
@@ -50,8 +41,7 @@ metricas.por.juego <- tibble(
                              \(lista.jaccard, lista.coseno) sum(lista.jaccard %in% lista.coseno)),
   # Se revisa si el primer recomendado es el mismo con ambas medidas.
   mismo.primero  = map2_lgl(listas.recomendacion$jaccard, listas.recomendacion$coseno,
-                            \(lista.jaccard, lista.coseno) lista.jaccard[1] == lista.coseno[1]),
-  primera.dif    = map_int(seq_len(n.juegos), primera.diferencia)
+                            \(lista.jaccard, lista.coseno) lista.jaccard[1] == lista.coseno[1])
 )
 
 # Se resumen los empates de cada tienda. Como TRUE vale 1 y FALSE vale 0, mean() da la
@@ -75,15 +65,6 @@ tabla.coincidencia <- metricas.por.juego |>
     promedio          = mean(juegos.en.comun),
     pct.identicas     = mean(juegos.en.comun == n.recomendaciones),
     pct.mismo.primero = mean(mismo.primero)
-  )
-
-# Se cuentan los juegos que las medidas ordenan distinto (los que no tienen NA) y con min()
-# se obtiene el primer lugar donde ocurre.
-tabla.orden <- metricas.por.juego |>
-  group_by(fuente) |>
-  summarise(
-    juegos.distintos = sum(!is.na(primera.dif)),
-    primer.lugar     = min(primera.dif, na.rm = TRUE)
   )
 
 # Se determina de qué tienda provienen las recomendaciones. Map recorre las dos medidas
@@ -138,7 +119,6 @@ resultados <- list(
   cobertura     = cobertura,
   concentracion = concentracion,
   coincidencia  = tabla.coincidencia,
-  orden         = tabla.orden,
   origen        = origen,
   por.juego     = metricas.por.juego
 )
