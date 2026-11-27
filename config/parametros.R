@@ -8,4 +8,4 @@ n.recomendaciones <- 5
 
 n.por.fuente <- 100
 
-semilla <-2007
+semilla <- 2007
