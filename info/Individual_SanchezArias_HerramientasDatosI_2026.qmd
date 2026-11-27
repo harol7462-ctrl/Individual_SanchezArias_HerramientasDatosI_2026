@@ -42,9 +42,11 @@ negrita.total <- function(tabla) {
 ```
 
 \begin{center}
+Universidad de Costa Rica
+
 Estudiante: Harol Sánchez Arias \quad Curso: Herramientas de Ciencia de Datos I
 
-Profesor: Luis Alberto Juárez Potoy \quad Año: 2026 \quad Semestre: II
+Profesor: Luis Alberto Juárez Potoy \quad Semestre: II \quad Fecha: 26 de noviembre de 2026
 \end{center}
 
 # 1. Introducción
