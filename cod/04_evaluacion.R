@@ -44,9 +44,10 @@ metricas.por.juego <- tibble(
                             \(lista.jaccard, lista.coseno) lista.jaccard[1] == lista.coseno[1])
 )
 
-# Se resumen los empates de cada tienda. Como TRUE vale 1 y FALSE vale 0, mean() da la
-# proporción de juegos que cumplen la condición.
-tabla.empates <- metricas.por.juego |>
+# Se resumen los empates de cada tienda y del total. Con bind_rows() se repiten todos los
+# juegos con la fuente "Total", así group_by() también los resume juntos. Como TRUE vale 1
+# y FALSE vale 0, mean() da la proporción de juegos que cumplen la condición.
+tabla.empates <- bind_rows(metricas.por.juego, mutate(metricas.por.juego, fuente = "Total")) |>
   group_by(fuente) |>
   summarise(
     juegos            = n(),
@@ -57,9 +58,9 @@ tabla.empates <- metricas.por.juego |>
     pct.distinto      = mean(tamano.jaccard != tamano.coseno)
   )
 
-# Se resume cuánto coinciden las recomendaciones de ambas medidas en cada tienda: el promedio
-# de juegos en común, las listas idénticas y el mismo primer lugar.
-tabla.coincidencia <- metricas.por.juego |>
+# Se resume cuánto coinciden las recomendaciones de ambas medidas en cada tienda y en total:
+# el promedio de juegos en común, las listas idénticas y el mismo primer lugar.
+tabla.coincidencia <- bind_rows(metricas.por.juego, mutate(metricas.por.juego, fuente = "Total")) |>
   group_by(fuente) |>
   summarise(
     promedio          = mean(juegos.en.comun),
