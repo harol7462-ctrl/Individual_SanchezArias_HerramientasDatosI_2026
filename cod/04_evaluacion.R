@@ -123,8 +123,7 @@ cobertura <- veces.recomendado |>
 
 # Se calcula qué parte de las recomendaciones se lleva el 10 % de los juegos más recomendados.
 # Primero se ordenan de mayor a menor, respecto a la cantidad de veces que salen, con arrange()
-# yhead() toma el 10 % y se divide
-# entre el total de recomendaciones.
+# y head() toma el 10 % y se divide entre el total de recomendaciones.
 concentracion <- veces.recomendado |>
   arrange(medida, fuente, desc(veces)) |>
   group_by(medida, fuente) |>
