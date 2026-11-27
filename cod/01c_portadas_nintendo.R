@@ -12,7 +12,7 @@ portadas <- read.csv("data/raw/portadas_rawg.csv", fileEncoding = "UTF-8")
 if (file.exists("config/clave_rawg.R")) {
   source("config/clave_rawg.R")
   for (nombre in setdiff(nintendo$nombre, portadas$nombre)) {
-    url <- paste0("https://api.rawg.io/api/games?key=", rawg_key, "&page_size=1&search=",
+    url <- paste0("https://api.rawg.io/api/games?key=", rawg.key, "&page_size=1&search=",
                   URLencode(nombre, reserved = TRUE))
     imagen <- fromJSON(url)$results$background_image[1]
     portadas <- rbind(portadas, data.frame(nombre = nombre, nombre_rawg = NA,

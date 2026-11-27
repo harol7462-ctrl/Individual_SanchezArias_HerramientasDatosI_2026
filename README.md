@@ -74,7 +74,7 @@ Si un juego de Nintendo de la muestra no está en `portadas_rawg.csv`, `01c_port
 lo busca en RAWG, siempre que exista el archivo `config/clave_rawg.R` con una clave de la API:
 
 ```r
-rawg_key <- "su_clave"
+rawg.key <- "su_clave"
 ```
 
 Ese archivo no se sube al repositorio. Sin él, los juegos que falten quedan sin portada, 
