@@ -15,7 +15,7 @@ if (file.exists("config/clave_rawg.R")) {
     url <- paste0("https://api.rawg.io/api/games?key=", rawg.key, "&page_size=1&search=",
                   URLencode(nombre, reserved = TRUE))
     imagen <- fromJSON(url)$results$background_image[1]
-    portadas <- rbind(portadas, data.frame(nombre = nombre, nombre_rawg = NA,
+    portadas <- rbind(portadas, data.frame(nombre = nombre,
                                            header_image = if (is.null(imagen)) NA else imagen))
   }
   write.csv(portadas, "data/raw/portadas_rawg.csv", row.names = FALSE, fileEncoding = "UTF-8")
