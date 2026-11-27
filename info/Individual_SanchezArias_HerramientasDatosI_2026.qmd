@@ -1,0 +1,239 @@
+---
+title: "Índice de Jaccard y similitud coseno en un recomendador de videojuegos de Nintendo y Steam"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    fontsize: 12pt
+    mainfont: "Times New Roman"
+    pdf-engine: xelatex
+    geometry: margin=2.5cm
+    linestretch: 1.5
+    number-sections: false
+    fig-pos: "H"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+# Entrada: los resultados de la evaluación (data/procesados/resultados.rds) y la figura (info/figura_1.png)
+# Salida: el informe en PDF
+library(tidyverse)
+library(knitr)
+
+resultados <- read_rds("../data/procesados/resultados.rds")
+por.juego  <- resultados$por.juego
+
+# Da formato a los números con coma decimal; con pct = TRUE los pasa a porcentaje.
+formato <- function(x, decimales = 1, pct = FALSE) {
+  if (pct) x <- 100 * x
+  texto <- formatC(x, format = "f", digits = decimales, decimal.mark = ",")
+  if (pct) str_c(texto, " %") else texto
+}
+# Pone en negrita los valores de la fila del total.
+negrita <- function(x) str_c("**", x, "**")
+```
+
+\begin{center}
+Estudiante: Harol Sánchez Arias \quad Curso: Herramientas de Ciencia de Datos I
+
+Profesor: Luis Alberto Juárez Potoy \quad Año: 2026 \quad Semestre: II
+\end{center}
+
+# 1. Introducción
+
+Los catálogos de videojuegos ofrecen muchos títulos, lo que vuelve tedioso escoger; por eso resulta útil un sistema que reduzca las opciones según las preferencias del usuario. Para ello, se necesitan medidas que indiquen qué tan parecidos son dos juegos, como la similitud coseno y el índice de Jaccard (Fkih, 2022; Leskovec et al., 2020). Como ambas miden el parecido de forma distinta, elegir una u otra podría cambiar los juegos que se le recomiendan al usuario, sobre todo en tiendas como Steam, con más de 27 000 títulos (Davis, 2019).
+
+En este proyecto se implementa en R un recomendador que compara ambas medidas a partir de las etiquetas de los videojuegos.
+
+# 2. Objetivo
+
+Comparar los resultados que se obtienen con la similitud coseno y el índice de Jaccard al aplicarlos a un sistema de recomendación de videojuegos implementado en R.
+
+# 3. Metodología
+
+Este estudio es comparativo y descriptivo. Los datos usados provienen de Kaggle: 1026 juegos de Nintendo sacados de Metacritic (Samoshyn, 2020) y 27 075 de Steam (Davis, 2019). El sistema se programó en R (R Core Team, 2026) con tidyverse (Wickham et al., 2019); la aplicación se hizo con shiny (Chang et al., 2026) y las portadas se trajeron de RAWG con jsonlite (Ooms, 2014; RAWG, s. f.).
+
+Primero, se dejó igual el formato de las etiquetas y se quitaron los juegos sin etiquetas o repetidos. Como cada tienda usa etiquetas distintas, se juntaron, según palabras clave, en 24 categorías comunes (véase el Anexo). Se removieron las que no describen el contenido y los juegos que quedaron sin categoría. Después, se eligieron al azar 100 juegos por tienda con una semilla y se armó una matriz binaria de juegos por categorías.
+
+En los sistemas basados en contenido, cada ítem se representa como un vector que tiene o no una característica y la similitud coseno es la medida más usada para compararlos (Lops et al., 2011, sección 3.1.1). El índice de Jaccard, en cambio, trata cada juego como un conjunto y divide los elementos compartidos entre el total de elementos distintos (Fkih, 2022, p. 7649). En términos algebraicos, si $a$ y $b$ son la cantidad de etiquetas de cada juego y $c$ las que comparten, se definen las fórmulas: $J = c/(a + b - c)$ y $\cos = c/\sqrt{a \cdot b}$ (Mendoza Olguín et al., 2019). Su principal diferencia radica en cómo normalizan la cantidad de etiquetas en común: los denominadores.
+
+Por convención, las listas de recomendación constan de los cinco juegos más similares según cada medida y sirven de base para comparar ambos métodos. Los empates se resolvieron con el orden de la tabla de juegos, ordenada al azar con la misma semilla para que ninguna tienda ganara los empates por ir primero. La comparación se basa en cinco aspectos: tres describen las listas de cada juego y dos, cómo se reparten las recomendaciones en el catálogo.
+
+El primer aspecto es el empate, que ocurre cuando el quinto y el sexto juego tienen la misma similitud; su tamaño es la cantidad de juegos que compiten por el último lugar. La coincidencia es la cantidad de juegos que comparten las listas de Jaccard y coseno (de 0 a 5), junto con el porcentaje de listas idénticas y con el mismo primer recomendado. El origen es el porcentaje de recomendaciones de cada tienda, según la tienda del juego elegido.
+
+En el catálogo, la cobertura es el porcentaje de juegos que aparecen en al menos una lista, y la concentración, la parte de las recomendaciones que se lleva el 10 % de los juegos más recomendados de cada tienda.
+
+La limitación más resaltable del proyecto es que los resultados están condicionados por las decisiones de diseño. En primer lugar, las equivalencias se formaron con base en un criterio propio, además de que la identificación por palabras clave no está exenta de errores. En segundo lugar, la matriz binaria le da el mismo peso a todas las categorías y, como estas son pocas por juego, hace más probable que sucedan empates. En tercer lugar, la muestra depende de la semilla, y las listas, de la regla de desempate y de cuántos juegos se recomiendan. Por último, aunque no era el objetivo del proyecto, las recomendaciones no pueden evaluarse por falta de un criterio para ello, como las opiniones de un usuario.
+
+# 4. Resultados
+
+## 4.1 Resultados de la comparación
+
+**Tabla 1**
+
+*Tamaño de los empates en la quinta recomendación, según la medida y la fuente*
+
+```{r}
+# Se resumen los empates por tienda y en total. El empate distinto es la proporción de
+# juegos cuyo empate tiene otro tamaño con cada medida.
+resumen.empates <- function(datos) {
+  summarise(datos,
+            con.empate = formato(mean(tamano.jaccard > 1), pct = TRUE),
+            jaccard    = formato(mean(tamano.jaccard), 2),
+            coseno     = formato(mean(tamano.coseno), 2),
+            distinto   = formato(mean(tamano.jaccard != tamano.coseno), pct = TRUE))
+}
+tabla.1 <- bind_rows(
+  por.juego |> group_by(fuente) |> resumen.empates(),
+  por.juego |> resumen.empates() |> mutate(across(everything(), negrita), fuente = "**Total**")
+)
+kable(tabla.1, align = "lcccc",
+      col.names = c("Fuente", "Juegos con empate", "Empate promedio (Jaccard)",
+                    "Empate promedio (coseno)", "Empate distinto entre medidas"))
+```
+
+*Nota.* Elaboración propia con datos de Nintendo y Steam.
+
+El quinto recomendado empata con el sexto en el 90 % de los juegos y, en promedio, 13 juegos compiten por el último lugar (Tabla 1). Por ejemplo, Kirby's Blowout Blast tiene similitud 1 con otros 18 juegos, pero solo 5 entran en la lista. En la mayoría de los juegos compiten entre 6 y 20 por el quinto lugar, y Nintendo tiene los empates más grandes (Figura 1). En contraste, Jaccard y coseno solo producen empates de distinto tamaño en el 3 % de los juegos.
+
+**Figura 1**
+
+*Tamaño de los empates en la quinta recomendación con Jaccard, según la fuente*
+
+```{r}
+#| out-width: "100%"
+include_graphics("figura_1.png")
+```
+
+*Nota.* Elaboración propia con datos de Nintendo y Steam.
+
+**Tabla 2**
+
+*Coincidencia entre las listas de Jaccard y coseno, según la fuente*
+
+```{r}
+# Se resume cuánto coinciden las listas de ambas medidas, por tienda y en total.
+resumen.coincidencia <- function(datos) {
+  summarise(datos,
+            en.comun  = formato(mean(juegos.en.comun), 2),
+            identicas = formato(mean(juegos.en.comun == 5), pct = TRUE),
+            primero   = formato(mean(mismo.primero), 0, pct = TRUE))
+}
+tabla.2 <- bind_rows(
+  por.juego |> group_by(fuente) |> resumen.coincidencia(),
+  por.juego |> resumen.coincidencia() |> mutate(across(everything(), negrita), fuente = "**Total**")
+)
+kable(tabla.2, align = "lccc",
+      col.names = c("Fuente", "Recomendaciones en común (de 5)", "Listas idénticas",
+                    "Misma primera recomendación"))
+```
+
+*Nota.* Elaboración propia con datos de Nintendo y Steam.
+
+La Tabla 2 muestra que las listas de ambas medidas son idénticas en 197 de los 200 juegos y que el primer recomendado siempre coincide, lo cual parece deberse a que ambas medidas usan la misma regla de desempate y a que los juegos quedan con pocas etiquetas después de la generalización. Por ejemplo, Prehistorik 2 tiene tres etiquetas y sus cuatro primeras recomendaciones coinciden. En el quinto lugar, Jaccard pone a Icewind Dale (0,40), que comparte dos de ellas pero tiene cuatro, y deja en el octavo a un juego que solo comparte aventura (0,33), mientras que coseno les da el mismo valor (0,577), por lo que el desempate pone a ese juego quinto y a Icewind Dale séptimo.
+
+**Tabla 3**
+
+*Origen de las recomendaciones, cobertura y concentración, según la medida y la fuente*
+
+```{r}
+# Proporción de recomendaciones que vienen de la otra tienda, por medida y por tienda
+# del juego elegido. El total divide entre todas las recomendaciones de cada medida.
+otra.tienda <- resultados$origen |>
+  mutate(otra = fuente.elegido != fuente.recomendado)
+por.tienda <- otra.tienda |>
+  filter(otra) |>
+  select(medida, fuente = fuente.elegido, pct) |>
+  pivot_wider(names_from = medida, values_from = pct)
+total.otra <- otra.tienda |>
+  group_by(medida) |>
+  summarise(pct = sum(n[otra]) / sum(n)) |>
+  pivot_wider(names_from = medida, values_from = pct)
+
+# La cobertura es igual con ambas medidas, por lo que se toma la de Jaccard.
+cobertura <- resultados$cobertura |>
+  filter(medida == "jaccard") |>
+  select(fuente, cobertura)
+concentracion <- resultados$concentracion |>
+  pivot_wider(names_from = medida, values_from = concentracion, names_prefix = "conc.")
+
+tabla.3 <- por.tienda |>
+  left_join(cobertura, by = "fuente") |>
+  left_join(concentracion, by = "fuente") |>
+  transmute(fuente,
+            otra.jaccard = formato(jaccard, pct = TRUE),
+            otra.coseno  = formato(coseno, pct = TRUE),
+            cobertura    = formato(cobertura, pct = TRUE),
+            conc.jaccard = formato(conc.jaccard, pct = TRUE),
+            conc.coseno  = formato(conc.coseno, pct = TRUE)) |>
+  bind_rows(tibble(fuente       = "**Total**",
+                   otra.jaccard = negrita(formato(total.otra$jaccard, pct = TRUE)),
+                   otra.coseno  = negrita(formato(total.otra$coseno, pct = TRUE)),
+                   cobertura    = negrita(formato(mean(cobertura$cobertura), pct = TRUE)),
+                   conc.jaccard = "**—**",
+                   conc.coseno  = "**—**"))
+kable(tabla.3, align = "lccccc",
+      col.names = c("Fuente", "Otra tienda (Jaccard)", "Otra tienda (coseno)", "Cobertura",
+                    "Concentración (Jaccard)", "Concentración (coseno)"))
+```
+
+*Nota.* Elaboración propia con datos de Nintendo y Steam.
+
+En la Tabla 3, la cobertura es igual para ambas medidas, pero difiere entre tiendas: 29 juegos de Nintendo nunca aparecen en una lista, frente a 14 de Steam. El origen y la concentración se diferencian en menos de medio punto porcentual entre medidas. En cuanto a las tiendas, Steam recibe más recomendaciones de Nintendo (25,6 %) que Nintendo de Steam (21,8 % con Jaccard). La mayoría de las recomendaciones provienen de la misma tienda del juego elegido, lo que indica que agrupar las etiquetas en categorías comunes no evita que los juegos tengan una tendencia a recomendar más juegos de su misma tienda. La concentración fue mayor en Nintendo porque muchos juegos compartían la misma combinación de etiquetas; la más repetida es acción y plataformas, que aparece en 16 juegos.
+
+## 4.2 Conclusiones
+
+- Las medidas no difirieron de manera significativa en los cinco aspectos analizados.
+- Leydesdorff (2008) respalda que, en un contexto ajeno a los sistemas de recomendación, coseno y Jaccard suelen ordenar de forma similar, pero asignan valores distintos.
+- La parte más analizable del estudio se basa en contrastar entre tiendas, no entre medidas.
+- La regla de desempate parece influir en la formación de las listas más que la medida utilizada.
+- Los resultados no permiten afirmar que las medidas son idénticas, porque siguen existiendo diferencias.
+
+\newpage
+
+# Referencias
+
+::: {.content-visible when-format="pdf"}
+```{=latex}
+\setlength{\parindent}{-1.27cm}
+\setlength{\leftskip}{1.27cm}
+```
+:::
+
+Chang, W., Cheng, J., Allaire, J., Sievert, C., Schloerke, B., Aden-Buie, G., Xie, Y., Allen, J., McPherson, J., Dipert, A., & Borges, B. (2026). *shiny: Web application framework for R* (Versión 1.14.0) [Software]. <https://doi.org/10.32614/CRAN.package.shiny>
+
+Davis, N. (2019). *Steam store games (clean dataset)* [Conjunto de datos]. Kaggle. <https://www.kaggle.com/datasets/nikdavis/steam-store-games>
+
+Fkih, F. (2022). Similarity measures for collaborative filtering-based recommender systems: Review and experimental comparison. *Journal of King Saud University – Computer and Information Sciences, 34*, 7645–7669. <https://doi.org/10.1016/j.jksuci.2021.09.014>
+
+Leskovec, J., Rajaraman, A., & Ullman, J. D. (2020). *Mining of massive datasets* (3.ª ed.). Cambridge University Press.
+
+Leydesdorff, L. (2008). On the normalization and visualization of author co-citation data: Salton's cosine versus the Jaccard index. *Journal of the American Society for Information Science and Technology, 59*(1), 77–85. <https://doi.org/10.1002/asi.20732>
+
+Lops, P., de Gemmis, M., & Semeraro, G. (2011). Content-based recommender systems: State of the art and trends. En F. Ricci, L. Rokach, B. Shapira, & P. B. Kantor (Eds.), *Recommender systems handbook* (pp. 73–105). Springer. <https://doi.org/10.1007/978-0-387-85820-3_3>
+
+Mendoza Olguín, G., Laureano De Jesús, Y., & Pérez de Celis Herrero, M. C. (2019). Métricas de similaridad y evaluación para sistemas de recomendación de filtrado colaborativo. *Revista de Investigación en Tecnologías de la Información, 7*(14), 224–240.
+
+Ooms, J. (2014). *The jsonlite package: A practical and consistent mapping between JSON data and R objects* (arXiv:1403.2805). arXiv. <https://arxiv.org/abs/1403.2805>
+
+R Core Team. (2026). *R: A language and environment for statistical computing* (Versión 4.6.1) [Software]. R Foundation for Statistical Computing. <https://www.R-project.org/>
+
+RAWG. (s. f.). *RAWG video games database API*. <https://rawg.io/apidocs>
+
+Samoshyn, A. (2020). *Nintendo games dataset* [Conjunto de datos]. Kaggle. <https://www.kaggle.com/datasets/mrmorj/nintendo-games-dataset>
+
+Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., Spinu, V., . . . Yutani, H. (2019). Welcome to the tidyverse. *Journal of Open Source Software, 4*(43), 1686. <https://doi.org/10.21105/joss.01686>
+
+::: {.content-visible when-format="pdf"}
+```{=latex}
+\setlength{\parindent}{0pt}
+\setlength{\leftskip}{0pt}
+```
+:::
+
+# Anexo. Vocabulario común de 24 categorías
+
+Acción, aventura, juego de rol (RPG), estrategia, simulación, deportes, carreras, rompecabezas, plataformas, disparos, lucha, ritmo/música, terror, supervivencia, mundo abierto, multijugador, fantasía, ciencia ficción, familiar, arcade, roguelike, sigilo, histórico y educativo.
